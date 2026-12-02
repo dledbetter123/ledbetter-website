@@ -99,13 +99,20 @@ def clean(parts):
 def build():
     os.makedirs(OUT, exist_ok=True)
     built = []
+    skipped = []
     for name in sorted(os.listdir(PORTFOLIO)):
         if not name.endswith('.html'):
             continue
         slug = name[:-5]
-        p = Page()
         with open(os.path.join(PORTFOLIO, name), encoding='utf-8') as f:
-            p.feed(f.read())
+            raw_page = f.read()
+        # A page that is not a project page (the thesis defense deck) opts out explicitly,
+        # so a project page that lost its layout still fails the build below.
+        if re.search(r'<meta name="portfolio-context" content="none">', raw_page):
+            skipped.append(slug)
+            continue
+        p = Page()
+        p.feed(raw_page)
         sections = []
         for b in p.blocks:
             if 'cta' in b['cls'].split() or 'sources' in b['cls'].split():
@@ -129,6 +136,8 @@ def build():
             json.dump(doc, f, ensure_ascii=False, indent=1)
         built.append(f'{slug} ({len(sections)} sections)')
     print('portfolio context:', ', '.join(built))
+    if skipped:
+        print('portfolio context: skipped (opted out):', ', '.join(skipped))
 
 
 if __name__ == '__main__':
