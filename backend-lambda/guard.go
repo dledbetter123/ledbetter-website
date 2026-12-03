@@ -47,7 +47,7 @@ func descriptionOnlyNotice(repo string) string {
 		"paraphrase into, or invent its code."
 }
 
-var researchTopicRe = regexp.MustCompile(`(?i)finsler|randers|\bsgst\b|sparse geometric|spectral transport|wilson line|curvbias|cayley.?moe|holonomy`)
+var researchTopicRe = regexp.MustCompile(`(?i)finsler|randers|\bsgst\b|sparse geometric|spectral transport|wilson line|curvbias|cayley.?moe|fiber bundle|geodesic flow`)
 var fencedCodeRe = regexp.MustCompile("(?s)```.*?(```|$)")
 
 const researchCodeNote = "_(That's private research not shared on this site.)_"
