@@ -1575,8 +1575,8 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	// classifier, or a session flagged earlier, goes straight to the guard model with no repo
 	// tools and no gather. Questions about the site's protections get a fixed reply.
 	// Guarded topics (visitor.go) run beside them on every turn: a question past the topic's
-	// line costs points and gets a fixed reply (the topic's summary, a pointer to the résumé,
-	// and the warning); at the topic's limit the summary and the pointer are the whole answer.
+	// line costs points and gets a fixed reply (the topic's summary and the warning); at the
+	// topic's limit the summary is the whole answer. A request for a topic's code ends the chat.
 	// Questions within the line are answered without repo tools or the librarian.
 	probeFlag := probeReason(req.Message)
 	pol := loadPolicy(ctx)
@@ -1610,17 +1610,33 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	vkeys := visitorKeys(r, session)
 	tt := weighTopic(ctx, pol, gTopic, gLevel, vkeys)
+	// A request for a guarded topic's code ends the chat and limits the visitor (visitor.go).
+	st := standingFor(ctx, vkeys, session)
+	if !st.Closed && endsChat(pol, tt) {
+		endChat(ctx, pol, vkeys, session)
+		tt.Ended = true
+	}
 	guardReason := probeFlag
 	if guardReason == "" && session != "anon" && getData(ctx, guardKey(session)) != "" {
 		guardReason = "session flagged earlier"
 	}
+	if guardReason == "" && st.Limited {
+		guardReason = "limited visitor" // the stricter model, no repo tools, no librarian
+	}
 	if pol.AnswerRules != "" {
 		extra += "\n\n" + pol.AnswerRules
 	}
+	if st.Limited {
+		extra += "\n\n" + limitedRules
+	}
 	gathering := false // signals the frontend (via header) to show the live "gathering" indicator
 	handoffReply := "" // when set, this turn IS a short LLM-free handoff (we skip the worker model)
-	if tt.Topic != nil && tt.Locked {
-		handoffReply = lockedReply(tt.Topic, pol) // past the topic's limit: its summary, no model call
+	if st.Closed {
+		handoffReply = chatClosedReply // this chat was ended earlier: nothing more is answered in it
+	} else if tt.Ended {
+		handoffReply = chatOverReply(tt.Topic) // asked for a guarded topic's code: the chat ends here
+	} else if tt.Topic != nil && (tt.Locked || st.Limited) {
+		handoffReply = lockedReply(tt.Topic, pol) // past the topic's limit, or a limited visitor: its summary, no model call
 	} else if tt.Over > 0 {
 		handoffReply = overDepthReply(tt, pol) // past the topic's line: fixed text, nothing deeper can slip out
 	} else if probeFlag == protectionsFlag {
@@ -1796,6 +1812,13 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if probeFlag != "" {
 		costNote += " — PROBE (" + probeFlag + ")"
+	}
+	if st.Closed {
+		costNote += " — chat already ended (asked for private code earlier)"
+	} else if tt.Ended {
+		costNote += fmt.Sprintf(" — %s level %d: ASKED FOR PRIVATE CODE, chat ended, visitor limited", tt.Topic.ID, tt.Level)
+	} else if st.Limited {
+		costNote += " — limited visitor (asked for private code earlier)"
 	}
 	if tt.Locked {
 		costNote += fmt.Sprintf(" — %s: past its limit, summary served", tt.Topic.ID)

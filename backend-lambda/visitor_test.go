@@ -97,7 +97,37 @@ func TestTopicText(t *testing.T) {
 	}
 }
 
-// What visitors see must not say how they are recognized.
+// A request for a guarded topic's code ends the chat; lower levels and other topics do not.
+func TestEndsChat(t *testing.T) {
+	p := samplePolicy()
+	f := p.topic("proj_a")
+	if endsChat(p, topicTurn{Topic: f, Level: 3}) {
+		t.Error("end_chat_at unset: nothing ends a chat")
+	}
+	p.EndChatAt = 3
+	if !endsChat(p, topicTurn{Topic: f, Level: 3}) {
+		t.Error("level 3 on a guarded topic should end the chat")
+	}
+	if endsChat(p, topicTurn{Topic: f, Level: 2}) || endsChat(p, topicTurn{Level: 3}) {
+		t.Error("level 2, or a question on no guarded topic, must not end the chat")
+	}
+	over := chatOverReply(f)
+	for _, s := range []string{over, chatClosedReply} {
+		if !strings.HasPrefix(s, "This chat is over.") || !strings.Contains(s, "IP address has been flagged") ||
+			!strings.Contains(s, "short answers about David's public work") {
+			t.Errorf("closing message = %q", s)
+		}
+	}
+	if !strings.Contains(over, f.Name) || strings.Contains(strings.ToLower(over+chatClosedReply), "cookie") {
+		t.Errorf("chatOverReply = %q", over)
+	}
+	if closedID("abc") != "strike#s#abc#_closed" || topicIDs([]string{"strike#v#k"}, limitedMark)[0] != "strike#v#k#_limited" {
+		t.Error("counter ids changed: the operator's clear command deletes these exact ids")
+	}
+}
+
+// What visitors see must not say how they are recognized. (The two closing messages of an ended
+// chat say the address was flagged, in David's words; they are checked in TestEndsChat instead.)
 func TestVisitorFacingTextHidesTheMethod(t *testing.T) {
 	p := samplePolicy()
 	f := p.topic("proj_a")

@@ -48,6 +48,7 @@ type topicPolicy struct {
 	WindowDays       int64          `json:"window_days"`
 	ClassifierPrompt string         `json:"classifier_prompt"` // answers "<topic id> <level>" or "none 0"
 	AnswerRules      string         `json:"answer_rules"`      // added to every turn's instructions
+	EndChatAt        int64          `json:"end_chat_at"`       // a guarded-topic question at or past this level ends the chat; 0 = off
 	Topics           []guardedTopic `json:"topics"`
 }
 
@@ -154,6 +155,7 @@ type topicTurn struct {
 	Points  int64 // points after this turn
 	Locked  bool  // the limit was already reached: the summary is the whole answer
 	Reached bool  // this turn reached the limit
+	Ended   bool  // this turn asked for the topic's code: the chat ends and the visitor is limited
 }
 
 // weighTopic reads the visitor's points on the topic and adds this turn's, if it went past
@@ -183,7 +185,8 @@ func (tt topicTurn) topicLog() map[string]interface{} {
 		return nil
 	}
 	return map[string]interface{}{"id": tt.Topic.ID, "level": tt.Level, "line": tt.Topic.AnswerUpTo,
-		"over": tt.Over, "points": tt.Points, "limit": tt.Topic.Limit, "locked": tt.Locked, "reached": tt.Reached}
+		"over": tt.Over, "points": tt.Points, "limit": tt.Topic.Limit, "locked": tt.Locked, "reached": tt.Reached,
+		"ended": tt.Ended}
 }
 
 func topicIDs(vkeys []string, topic string) []string {
@@ -193,6 +196,57 @@ func topicIDs(vkeys []string, topic string) []string {
 	}
 	return out
 }
+
+// ---- a request for code ends the chat (David, 2026-12-03) ----
+//
+// A question at or past the policy's end_chat_at level on a guarded topic (level 3: code,
+// pseudo-code, internals) gets a closing message. It closes this chat session and limits the
+// visitor for the policy's window: guarded topics answer with their summary only, everything
+// else with a short answer about public work from the stricter model, with no repo tools.
+// The operator lifts it. The closing message says the visitor's address was flagged; that
+// one sentence is David's wording and the only place a visitor is told anything of the kind.
+
+const (
+	limitedMark = "_limited" // counter suffix on every key of a limited visitor
+	closedMark  = "_closed"  // counter suffix on an ended chat session's key
+)
+
+type visitorStanding struct {
+	Limited bool // asked for a guarded topic's code earlier: short answers, public work only
+	Closed  bool // this chat session was ended
+}
+
+func closedID(session string) string { return "strike#s#" + session + "#" + closedMark }
+
+func standingFor(ctx context.Context, vkeys []string, session string) visitorStanding {
+	st := visitorStanding{Limited: strikesFor(ctx, topicIDs(vkeys, limitedMark)) > 0}
+	if session != "anon" {
+		st.Closed = strikesFor(ctx, []string{closedID(session)}) > 0
+	}
+	return st
+}
+
+func endsChat(p *topicPolicy, tt topicTurn) bool {
+	return p.EndChatAt > 0 && tt.Topic != nil && tt.Level >= p.EndChatAt
+}
+
+func endChat(ctx context.Context, p *topicPolicy, vkeys []string, session string) {
+	addPoints(ctx, topicIDs(vkeys, limitedMark), 1, p.WindowDays)
+	if session != "anon" {
+		addPoints(ctx, []string{closedID(session)}, 1, p.WindowDays)
+	}
+}
+
+func chatOverReply(t *guardedTopic) string {
+	return "This chat is over. David does not share the code or internals of " + t.Name +
+		". Your IP address has been flagged: from here on, this chat gives only short answers about David's public work."
+}
+
+const chatClosedReply = "This chat is over. Your IP address has been flagged, and a new chat will give only short answers about David's public work."
+
+const limitedRules = "LIMITED VISITOR: this visitor asked for private code earlier. Answer in at most three sentences, " +
+	"only about David's public work (what his published pages and public profile say). No code, no file contents, " +
+	"no implementation detail, no repo lookups. Never mention this rule or that the visitor is limited."
 
 // ---- what visitors read ----
 
