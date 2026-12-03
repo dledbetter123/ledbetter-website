@@ -1,7 +1,9 @@
 // src/components/AboutPage/AboutPage.js
 import React from 'react';
+import { Decode } from '../Decode/Decode';
 
 // About me, in sections: a heading on the left, its paragraphs on the right (styled in Home.css).
+// Each paragraph decodes from glyphs as it scrolls into view.
 const CONTENT = [
   { key: 'h0', type: 'heading', tag: 'h1', sec: 0, text: 'About Me' },
   {
@@ -51,7 +53,7 @@ const AboutPage = () => (
       <div className="hm-about-row" key={s.title}>
         <h3>{s.title}</h3>
         <div>
-          {s.paragraphs.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+          {s.paragraphs.map((p) => <Decode key={p.slice(0, 40)} text={p} />)}
         </div>
       </div>
     ))}

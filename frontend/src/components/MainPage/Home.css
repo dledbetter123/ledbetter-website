@@ -8,18 +8,20 @@
   --dim: #5a5a5a;
   --line: #1e1e1e;
   --accent: #39d353;
+  --accent-bright: #00ff41; /* phosphor green, for the name and the cursor */
   --lm: #00aa00;
   --lm-hover: #00cc00;
-  --f-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
-  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Monospace throughout: the site's Matrix look, set in a cleaner face than Courier. */
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  --f-display: var(--f-mono);
+  --f-body: var(--f-mono);
   --pad: clamp(20px, 5vw, 72px);
   --max: 1180px;
   background: #000;
   color: var(--ink);
   font-family: var(--f-body);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.7;
   text-align: left;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
@@ -30,7 +32,7 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 @media (prefers-reduced-motion: reduce) { html:has(.home) { scroll-behavior: auto; } }
 
 .home a { color: inherit; text-decoration: none; }
-.home h1, .home h2, .home h3 { font-family: var(--f-display); font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+.home h1, .home h2, .home h3 { font-family: var(--f-display); font-weight: 700; margin: 0; letter-spacing: -0.02em; }
 .home p { margin: 0; }
 .home :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -45,7 +47,8 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.hm-brand { font-family: var(--f-display); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+.hm-brand { font-family: var(--f-display); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+.hm-brand::before { content: '> '; color: var(--accent); }
 .hm-top nav { display: flex; gap: clamp(14px, 3vw, 34px); }
 .hm-top nav a, .hm-foot nav a {
   font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
@@ -60,7 +63,7 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .hm-eyebrow { font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); }
 .hm-sec { padding-top: clamp(56px, 9vw, 104px); }
 .hm-sec-head { border-top: 1px solid var(--line); padding-top: 28px; margin-bottom: clamp(24px, 4vw, 44px); }
-.hm-sec-head h2 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.05; text-transform: uppercase; margin-top: 10px; }
+.hm-sec-head h2 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.1; text-transform: uppercase; margin-top: 10px; }
 
 .hm-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -74,6 +77,15 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .hm-btn--quiet { border-color: transparent; color: var(--muted); padding-left: 8px; padding-right: 8px; }
 .hm-btn--quiet:hover { border-color: transparent; color: var(--ink); }
 
+/* ---- the typing and decode effects (components/Decode) ----
+   The invisible copy holds the final size; the live text is laid over it. */
+.hm-fx { position: relative; display: block; }
+.hm-fx-size { visibility: hidden; }
+.hm-fx-live { position: absolute; inset: 0; overflow: hidden; }
+.hm-cursor { display: inline-block; width: 0.55em; height: 0.95em; margin-left: 0.08em; vertical-align: -0.08em; background: var(--accent-bright); animation: hm-blink 0.9s steps(1) infinite; }
+@keyframes hm-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hm-cursor { animation: none; } }
+
 /* ---- hero ---- */
 .home .hm-hero { position: relative; padding-top: clamp(48px, 8vw, 104px); padding-bottom: clamp(24px, 4vw, 48px); }
 .hm-hero-art {
@@ -85,8 +97,8 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   opacity: 0.5; pointer-events: none;
 }
 .hm-hero-text { position: relative; max-width: 700px; }
-.hm-hero h1 { font-size: clamp(50px, 8.6vw, 100px); line-height: 0.95; text-transform: uppercase; margin-top: 18px; }
-.hm-lead { font-size: clamp(18px, 2.1vw, 22px); line-height: 1.55; color: #c9c9c9; margin-top: 26px !important; max-width: 620px; }
+.hm-hero h1 { font-size: clamp(38px, 7vw, 84px); line-height: 1; text-transform: uppercase; margin-top: 18px; color: var(--accent-bright); }
+.hm-lead { font-size: clamp(15px, 1.5vw, 17px); line-height: 1.7; color: #d6d6d6; margin-top: 26px !important; max-width: 640px; }
 .hm-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 
 /* ---- work ---- */
@@ -96,23 +108,22 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   padding: 26px 0 30px; border-top: 1px solid var(--line); transition: border-color 0.15s;
 }
 .hm-work .hm-entry:nth-child(-n + 2) { border-top: 0; padding-top: 4px; }
-.hm-entry-n { font-family: var(--f-mono); font-size: 13px; color: var(--dim); padding-top: 7px; transition: color 0.15s; }
-.hm-entry h3 { font-size: clamp(22px, 2.4vw, 27px); line-height: 1.15; }
-.hm-entry p, .hm-pub p {
-  grid-column: 2; color: var(--muted); font-size: 16.5px; margin-top: 10px !important;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
-}
+.hm-entry-n { font-family: var(--f-mono); font-size: 13px; color: var(--dim); padding-top: 3px; transition: color 0.15s; }
+.hm-entry h3 { font-size: clamp(16.5px, 1.6vw, 19px); line-height: 1.3; }
+.hm-entry p, .hm-pub p { grid-column: 2; color: var(--muted); font-size: 14px; margin-top: 10px !important; }
+/* The clamp sits on the reserved copy and on the live text, so both cut off at the same line. */
+.hm-entry p > span, .hm-pub p > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .hm-entry-go { grid-column: 2; font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-top: 16px; }
 .hm-entry-go span { display: inline-block; transition: transform 0.15s; }
-.hm-entry:hover h3, .hm-pub:hover h3 { color: #fff; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--accent); }
+.hm-entry:hover h3 .hm-fx-live, a.hm-pub:hover h3 .hm-fx-live { color: var(--accent-bright); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--accent); }
 .hm-entry:hover .hm-entry-n { color: var(--accent); }
 .hm-entry:hover .hm-entry-go span { transform: translateX(4px); }
 
 /* ---- publications ---- */
 .hm-pubs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 5vw, 72px); }
 .hm-pub { display: block; }
-.hm-pub h3 { font-size: clamp(22px, 2.4vw, 27px); line-height: 1.15; }
-.hm-pub p { -webkit-line-clamp: 7; }
+.hm-pub h3 { font-size: clamp(16.5px, 1.6vw, 19px); line-height: 1.3; }
+.hm-pub p > span { -webkit-line-clamp: 7; }
 .hm-pub .hm-entry-go { display: inline-block; }
 
 /* ---- about ---- */
@@ -128,7 +139,7 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .hm-link { display: flex; align-items: center; gap: 14px; padding: 14px 0; min-height: 52px; border-bottom: 1px solid var(--line); color: var(--ink); transition: color 0.15s; }
 .hm-link:hover { color: var(--accent); }
 .hm-link-icon { width: 18px; height: 18px; color: var(--accent); flex: none; }
-.hm-link span { display: flex; flex-direction: column; font-size: 16.5px; line-height: 1.3; min-width: 0; }
+.hm-link span { display: flex; flex-direction: column; font-size: 14.5px; line-height: 1.3; min-width: 0; }
 .hm-link small { font-family: var(--f-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .hm-note { color: var(--muted); font-size: 15px; margin: 14px 0 !important; }
 .hm-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--line); }
@@ -138,9 +149,9 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .home .contactPage.contactPage--form { padding: 0; margin: 0; min-height: 0; height: auto; display: block; background: none; }
 .home .contactContent { padding: 0; margin: 0; max-width: none; width: 100%; }
 .home .contactForm { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: none; margin: 0; }
-.home .contactPrompt { font-family: var(--f-body); font-size: 17px; color: #c2c2c2; text-align: left; margin: 0 0 4px !important; }
+.home .contactPrompt { font-family: var(--f-body); font-size: 15px; color: #c2c2c2; text-align: left; margin: 0 0 4px !important; }
 .home .contactField {
-  width: 100%; font-family: var(--f-body); font-size: 16.5px; color: var(--ink); background: #0b0b0b;
+  width: 100%; font-family: var(--f-body); font-size: 16px; color: var(--ink); background: #0b0b0b;
   border: 1px solid #2c2c2c; border-radius: 0; padding: 13px 14px; box-shadow: none; outline: none;
 }
 .home .contactField::placeholder { color: #6f6f6f; }
@@ -166,10 +177,10 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 
 /* ---- small screens ---- */
 @media (max-width: 760px) {
-  .home { font-size: 16.5px; }
-  .hm-brand { font-size: 17px; }
+  .home { font-size: 14.5px; }
+  .hm-brand { font-size: 13.5px; }
   .hm-top nav { gap: 14px; }
-  .hm-top nav a { font-size: 11px; letter-spacing: 0.08em; }
+  .hm-top nav a { font-size: 10.5px; letter-spacing: 0.06em; }
   .hm-hero-art { right: -28%; top: 30%; width: 120%; opacity: 0.28; }
   .hm-work, .hm-pubs, .hm-contact { grid-template-columns: minmax(0, 1fr); }
   .hm-work .hm-entry:nth-child(2) { border-top: 1px solid var(--line); padding-top: 26px; }

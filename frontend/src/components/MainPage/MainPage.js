@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import AboutPage from '../AboutPage/AboutPage';
 import { ContactTiles, ContactForm } from '../ContactPage/ContactPage';
 import ChatWidget from '../ChatWidget/ChatWidget';
+import { Decode, Typed } from '../Decode/Decode';
 import projects, { portfolioUrl } from '../../data/projects';
 import { INTRO_URL, DEFAULT_INTRO } from '../../data/intro';
 import usePortfolioDescription from '../../hooks/usePortfolioDescription';
@@ -10,8 +11,8 @@ import { logCardClick } from '../../lib/cardClick';
 import './Home.css';
 
 // The home page. It follows the portfolio pages' look (public/portfolio/portfolio.css): black
-// ground, white type, one green accent, hairlines between sections, and text that is simply
-// there when the page loads. Sections: hero, work, publications, about, contact.
+// ground, white type, one green accent, hairlines between sections. It keeps the site's Matrix
+// character: monospace type, titles that type in, and text that decodes from random glyphs. Sections: hero, work, publications, about, contact.
 
 const ImpostorsPublication = {
   title: "Impostors Among Us (IEEE 2025)",
@@ -34,23 +35,26 @@ const DronePublication = {
 const PUBLICATIONS = [ImpostorsPublication, DronePublication];
 
 // One project in the work list. A real link, so it can be opened in a new tab and read by crawlers.
+// The title types in when it scrolls into view; once it has, the description decodes.
 const WorkEntry = ({ project, n }) => {
   const description = usePortfolioDescription(project);
+  const [titleDone, setTitleDone] = useState(false);
   return (
     <a className="hm-entry" href={portfolioUrl(project)} onClick={() => logCardClick('project', project.slug)}>
       <span className="hm-entry-n">{String(n).padStart(2, '0')}</span>
-      <h3>{project.title}</h3>
-      <p>{description || '\u00a0'}</p>
+      <Typed as="h3" text={project.title} onDone={() => setTitleDone(true)} />
+      <Decode text={description} start={titleDone} />
       <span className="hm-entry-go">Open the project <span aria-hidden="true">→</span></span>
     </a>
   );
 };
 
 const Publication = ({ pub }) => {
+  const [titleDone, setTitleDone] = useState(false);
   const body = (
     <>
-      <h3>{pub.title}</h3>
-      <p>{pub.citation}</p>
+      <Typed as="h3" text={pub.title} onDone={() => setTitleDone(true)} />
+      <Decode text={pub.citation} start={titleDone} />
       <span className="hm-entry-go">{pub.footer}</span>
     </>
   );
@@ -65,6 +69,7 @@ const Publication = ({ pub }) => {
 const MainPage = () => {
   const location = useLocation();
   const [intro, setIntro] = useState(DEFAULT_INTRO);
+  const [nameDone, setNameDone] = useState(false);
 
   // The intro paragraph is editable in S3 without a deploy; the fallback shows until it loads.
   useEffect(() => {
@@ -101,8 +106,8 @@ const MainPage = () => {
           <div className="hm-hero-art" aria-hidden="true" />
           <div className="hm-hero-text">
             <p className="hm-eyebrow">ML &amp; full-stack engineer · Apple · MS Computer Science, UMBC</p>
-            <h1>David Ledbetter</h1>
-            <p className="hm-lead">{intro}</p>
+            <Typed as="h1" text="David Ledbetter" speed={70} onDone={() => setNameDone(true)} />
+            <Decode className="hm-lead" text={intro} duration={900} start={nameDone} />
             <div className="hm-cta">
               <a className="hm-btn hm-btn--lm" href="#portfolio">See the work</a>
               <a className="hm-btn" href="#contact">Get in touch</a>
