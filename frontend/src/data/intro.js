@@ -3,4 +3,4 @@
 // DEFAULT_INTRO is the offline fallback if the fetch fails.
 export const INTRO_URL = 'https://davidamosledbetter-portfolio.s3.amazonaws.com/intro.txt';
 export const DEFAULT_INTRO =
-  "I'm David Ledbetter, I'm a machine learning and full-stack software engineer at Apple, training machine learning models, and building multi-agent systems. I hold BS and MS degrees in Computer Science from UMBC. Scroll the cards below to see my projects… or ask LedbetterLM hovering below anything about my work.";
+  "I train machine learning models and build multi-agent systems at Apple, and hold BS and MS degrees in Computer Science from UMBC. The work is below, and LedbetterLM at the bottom of the screen can answer questions about any of it.";
