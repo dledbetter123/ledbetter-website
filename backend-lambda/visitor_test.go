@@ -82,15 +82,13 @@ func TestParseTopic(t *testing.T) {
 func TestTopicText(t *testing.T) {
 	p := samplePolicy()
 	f := p.topic("proj_a")
-	if got := resumePointer(f, p); !strings.Contains(got, "[David's résumé]("+defaultResumeLink+")") {
-		t.Errorf("résumé pointer is not a markdown link: %q", got)
-	}
-	if got := lockedReply(f, p); !strings.HasPrefix(got, "A short public summary.\n\n") {
+	if got := lockedReply(f, p); got != "A short public summary." {
 		t.Errorf("lockedReply = %q", got)
 	}
 	tt := topicTurn{Topic: f, Level: 3, Over: 2, Points: 2}
 	if got := overDepthReply(tt, p); !strings.Contains(got, "In short: A short public summary.") ||
-		!strings.HasSuffix(got, topicWarning(f)) || !strings.Contains(got, resumePointer(f, p)) {
+		!strings.HasSuffix(got, topicWarning(f)) || strings.Contains(strings.ToLower(got), "résumé") ||
+		strings.Contains(got, "resume") {
 		t.Errorf("overDepthReply = %q", got)
 	}
 	tt.Reached = true
@@ -103,7 +101,7 @@ func TestTopicText(t *testing.T) {
 func TestVisitorFacingTextHidesTheMethod(t *testing.T) {
 	p := samplePolicy()
 	f := p.topic("proj_a")
-	for _, s := range []string{topicWarning(f), topicLimitNotice(f), lockedReply(f, p), resumePointer(f, p),
+	for _, s := range []string{topicWarning(f), topicLimitNotice(f), lockedReply(f, p),
 		overDepthReply(topicTurn{Topic: f, Over: 1}, p), protectedPathReply, guardDecline, protectionsReply} {
 		s = strings.ReplaceAll(s, defaultResumeLink, "")
 		low := strings.ToLower(s)

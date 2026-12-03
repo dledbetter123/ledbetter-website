@@ -20,8 +20,8 @@ import (
 // David keeps the deeper details of a few projects private (2026-11-26). For each, a
 // classifier call rates how deep a question goes (0 what it is, 1 the main idea, 2
 // specifics, 3 code or internals) and the policy sets the deepest level answered. A
-// question past that line gets a fixed reply (the topic's public summary and a pointer to the
-// résumé) and costs (its level minus the line) points on that topic. At the topic's limit, answers
+// question past that line gets a fixed reply (the topic's public summary; since 2026-12-03 it no
+// longer points to the résumé, on David's instruction) and costs (its level minus the line) points on that topic. At the topic's limit, answers
 // about it are its fixed summary until the window runs out (each new point restarts it).
 // Strictness is per topic.
 //
@@ -196,10 +196,6 @@ func topicIDs(vkeys []string, topic string) []string {
 
 // ---- what visitors read ----
 
-func resumePointer(t *guardedTopic, p *topicPolicy) string {
-	return "For more on " + t.Name + ", [David's résumé](" + p.ResumeURL + ") is the best place to look."
-}
-
 func topicWarning(t *guardedTopic) string {
 	return "Note: David keeps the deeper details of " + t.Name + " private. Repeated questions that push past what's shared here will limit answers about it to a short summary."
 }
@@ -209,7 +205,7 @@ func topicLimitNotice(t *guardedTopic) string {
 }
 
 func lockedReply(t *guardedTopic, p *topicPolicy) string {
-	return strings.TrimSpace(t.Summary) + "\n\n" + resumePointer(t, p)
+	return strings.TrimSpace(t.Summary)
 }
 
 // overDepthReply is the whole answer to a question past the topic's line, with no model call:
@@ -221,7 +217,7 @@ func overDepthReply(tt topicTurn, p *topicPolicy) string {
 		notice = topicLimitNotice(tt.Topic)
 	}
 	return "That goes deeper than David shares publicly about " + tt.Topic.Name + ". In short: " +
-		strings.TrimSpace(tt.Topic.Summary) + "\n\n" + resumePointer(tt.Topic, p) + "\n\n" + notice
+		strings.TrimSpace(tt.Topic.Summary) + "\n\n" + notice
 }
 
 // protectionsClassifierPrompt is a second one-word filter, run beside probeClassifierPrompt:
