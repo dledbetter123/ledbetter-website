@@ -127,7 +127,7 @@ func TestPortfolioQuestionsSkipTheLibrarianUnlessCodeIsAsked(t *testing.T) {
 			t.Fatalf("%q asks for code", q)
 		}
 	}
-	for _, q := range []string{"Tell me about David's Self-Healing Automation project at Apple.", "What is Sparse Geometric Signal Transport, and what did it find?"} {
+	for _, q := range []string{"Tell me about David's Self-Healing Automation project at Apple.", "What is David's master's thesis about, and what did he find?"} {
 		if asksForCode(q) {
 			t.Fatalf("%q is a project question, not a code request", q)
 		}

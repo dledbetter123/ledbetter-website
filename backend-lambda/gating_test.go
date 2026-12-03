@@ -17,27 +17,27 @@ func TestIsNeverRepoResearchGate(t *testing.T) {
 
 	// Flag off: the IP-constrained lines are closed, public work is not.
 	setUnlock(false)
-	for _, repo := range []string{"topology_arch", "tales-of-the-warp", "energy-landscape-probe", "plasticity"} {
+	for _, repo := range []string{"topology_arch", "tales-of-the-warp", "energy-landscape-probe", "plasticity", "SparseGeometricSignalTransport", "LedbetterFinslerTransformer", "cayley-moe", "curvbias-maxtext"} {
 		if !isNeverRepo(repo) {
 			t.Errorf("flag off: %q should be gated", repo)
 		}
 	}
-	for _, repo := range []string{"SparseGeometricSignalTransport", "LedbetterFinslerTransformer", "trade-companion"} {
+	for _, repo := range []string{"trade-companion", "ledbetter-website"} {
 		if isNeverRepo(repo) {
 			t.Errorf("flag off: %q is public and should be reachable", repo)
 		}
 	}
 
-	// Flag on: the research lines open, and nothing else does.
+	// Flag on: only non-private research lines open; geometric-ML & thesis repos stay gated.
 	setUnlock(true)
-	for _, repo := range []string{"topology_arch", "tales-of-the-warp", "energy-landscape-probe", "plasticity"} {
+	for _, repo := range []string{"tales-of-the-warp", "energy-landscape-probe", "plasticity"} {
 		if isNeverRepo(repo) {
 			t.Errorf("flag on: %q should be reachable", repo)
 		}
 	}
-	for _, repo := range []string{"lib-ds-dsl-dev", "lid-ds-experiments", "thesis-new", "davids-librarian"} {
+	for _, repo := range []string{"lib-ds-dsl-dev", "lid-ds-experiments", "thesis-new", "davids-librarian", "SparseGeometricSignalTransport", "LedbetterFinslerTransformer", "cayley-moe", "topology_arch"} {
 		if !isNeverRepo(repo) {
-			t.Errorf("flag on: %q is thesis/librarian material and must stay gated", repo)
+			t.Errorf("flag on: %q must stay gated", repo)
 		}
 	}
 }

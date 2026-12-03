@@ -65,24 +65,6 @@ const projects = [
     opener: 'Tell me about Pathion and what David built for it.',
   },
   {
-    // SGST & Finsler carry inline descriptions so the card reads as a research summary
-    // rather than a README dump. LedbetterLM serves both description-only (guard.go).
-    slug: 'sgst',
-    title: 'Sparse Geometric Signal Transport',
-    githubUrl: 'https://github.com/dledbetter123/SparseGeometricSignalTransport',
-    description:
-      'A geometric theory of the transformer: attention as parallel transport on a fiber bundle, with tokens as sparse Fourier constellations. Its spectral model beat a parameter-matched GPT-Nano on Tiny Shakespeare, and it produced a drop-in, curvature-based positional encoding that beats RoPE.',
-    opener: 'What is Sparse Geometric Signal Transport, and what did it find?',
-  },
-  {
-    slug: 'finsler-transformer',
-    title: 'The Finsler Transformer',
-    githubUrl: 'https://github.com/dledbetter123/LedbetterFinslerTransformer',
-    description:
-      "What if attention isn't computed, but a curvature you move through? The Finsler Transformer swaps O(T²) attention for geodesic flow on a learned manifold, where a sentence is a geodesic, aiming at O(T) generation.",
-    opener: 'What is the Finsler Transformer and how is it different from attention?',
-  },
-  {
     slug: 'char-aware-lm',
     title: 'Character-Aware Neural Language Model',
     githubUrl: 'https://github.com/dledbetter123/Grad-Assessment',
