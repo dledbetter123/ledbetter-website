@@ -6,6 +6,7 @@ import MainPage from './components/MainPage/MainPage'; // Assuming MainPage is n
 import InboxPage from './components/InboxPage/InboxPage';
 import ProjectPage from './components/ProjectPage/ProjectPage';
 import ConnectPage from './components/ConnectPage/ConnectPage';
+import ArchivePage from './components/ArchivePage/ArchivePage';
 
 const App = () => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
@@ -38,6 +39,7 @@ const App = () => {
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/projects/:slug" element={<ProjectPage />} />
           <Route path="/connect" element={<ConnectPage />} />
+          <Route path="/archive" element={<ArchivePage />} />
         </Routes>
       </div>
     </Router>
