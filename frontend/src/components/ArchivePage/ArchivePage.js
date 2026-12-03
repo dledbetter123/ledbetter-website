@@ -12,6 +12,16 @@ function b64ToBytes(b64) {
   return out;
 }
 
+async function gunzipBytes(bytes) {
+  if (typeof window.DecompressionStream === 'undefined') {
+    throw new Error('This browser does not support DecompressionStream(gzip).');
+  }
+  const ds = new window.DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  const buf = await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
 async function decryptEnvelope(envelope, passphrase) {
   const enc = new TextEncoder();
   const baseKey = await window.crypto.subtle.importKey(
@@ -38,8 +48,12 @@ async function decryptEnvelope(envelope, passphrase) {
     aesKey,
     b64ToBytes(envelope.ct_b64)
   );
+  let rawBytes = new Uint8Array(ptBuf);
+  if (envelope.compression === 'gzip') {
+    rawBytes = await gunzipBytes(rawBytes);
+  }
   const dec = new TextDecoder();
-  return JSON.parse(dec.decode(ptBuf));
+  return JSON.parse(dec.decode(rawBytes));
 }
 
 function slugify(text) {
@@ -75,8 +89,7 @@ function highlightText(str, query, keyPrefix) {
   return parts;
 }
 
-function renderInline(text, query, keyPrefix) {
-  // Parse inline `code`, **bold**, *italic*, and [label](url) safely as React elements.
+function renderInline(text, query, keyPrefix, onOpenDoc) {
   const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
   const nodes = [];
   let last = 0;
@@ -96,31 +109,47 @@ function renderInline(text, query, keyPrefix) {
     } else if (tok.startsWith('**') && tok.endsWith('**')) {
       nodes.push(
         <strong key={`${keyPrefix}-b${i++}`}>
-          {renderInline(tok.slice(2, -2), query, `${keyPrefix}-bi${i}`)}
+          {renderInline(tok.slice(2, -2), query, `${keyPrefix}-bi${i}`, onOpenDoc)}
         </strong>
       );
     } else if (tok.startsWith('*') && tok.endsWith('*')) {
       nodes.push(
         <em key={`${keyPrefix}-e${i++}`}>
-          {renderInline(tok.slice(1, -1), query, `${keyPrefix}-ei${i}`)}
+          {renderInline(tok.slice(1, -1), query, `${keyPrefix}-ei${i}`, onOpenDoc)}
         </em>
       );
     } else if (tok.startsWith('[')) {
       const lm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (lm) {
+        const label = lm[1];
         const href = lm[2];
-        const safeHref = /^https?:\/\/|^\//i.test(href) ? href : '#';
-        nodes.push(
-          <a
-            key={`${keyPrefix}-a${i++}`}
-            href={safeHref}
-            className="archive-link"
-            target={safeHref.startsWith('http') ? '_blank' : undefined}
-            rel={safeHref.startsWith('http') ? 'noreferrer noopener' : undefined}
-          >
-            {highlightText(lm[1], query, `${keyPrefix}-ai${i}`)}
-          </a>
-        );
+        if (href.startsWith('#doc:')) {
+          const docId = href.slice(5);
+          nodes.push(
+            <button
+              key={`${keyPrefix}-d${i++}`}
+              type="button"
+              className="archive-doc-link"
+              onClick={() => onOpenDoc(docId)}
+              title={`Open bundled source: ${docId}`}
+            >
+              {highlightText(label, query, `${keyPrefix}-di${i}`)}
+            </button>
+          );
+        } else {
+          const safeHref = /^https?:\/\/|^\//i.test(href) ? href : '#';
+          nodes.push(
+            <a
+              key={`${keyPrefix}-a${i++}`}
+              href={safeHref}
+              className="archive-link"
+              target={safeHref.startsWith('http') ? '_blank' : undefined}
+              rel={safeHref.startsWith('http') ? 'noreferrer noopener' : undefined}
+            >
+              {highlightText(label, query, `${keyPrefix}-ai${i}`)}
+            </a>
+          );
+        }
       } else {
         nodes.push(tok);
       }
@@ -159,13 +188,11 @@ function parseMarkdown(mdText) {
   while (i < lines.length) {
     const line = lines[i];
 
-    // Blank line
     if (!line.trim()) {
       i += 1;
       continue;
     }
 
-    // Fenced code block
     if (line.trim().startsWith('```')) {
       const lang = line.trim().slice(3).trim();
       const buf = [];
@@ -179,14 +206,12 @@ function parseMarkdown(mdText) {
       continue;
     }
 
-    // Horizontal rule
     if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
       blocks.push({ type: 'hr' });
       i += 1;
       continue;
     }
 
-    // Heading
     const hm = line.match(/^(#{1,4})\s+(.*)$/);
     if (hm) {
       const level = hm[1].length;
@@ -200,7 +225,6 @@ function parseMarkdown(mdText) {
       continue;
     }
 
-    // GFM Table
     if (line.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
       const headers = splitTableRow(line);
       i += 2;
@@ -213,7 +237,6 @@ function parseMarkdown(mdText) {
       continue;
     }
 
-    // Blockquote
     if (line.trim().startsWith('>')) {
       const qLines = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -224,7 +247,6 @@ function parseMarkdown(mdText) {
       continue;
     }
 
-    // Unordered list
     if (/^\s*[-*+]\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
@@ -235,7 +257,6 @@ function parseMarkdown(mdText) {
       continue;
     }
 
-    // Ordered list
     if (/^\s*\d+\.\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
@@ -246,7 +267,6 @@ function parseMarkdown(mdText) {
       continue;
     }
 
-    // Paragraph
     const pLines = [];
     while (
       i < lines.length &&
@@ -276,11 +296,12 @@ const ArchivePage = () => {
   const [unlocking, setUnlocking] = useState(false);
   const [authErr, setAuthErr] = useState('');
   const [activeKey, setActiveKey] = useState('');
-  const [doc, setDoc] = useState(null);
+  const [bundle, setBundle] = useState(null);
+  const [activeDocId, setActiveDocId] = useState(null); // null => Master Compendium
+  const [showLibrary, setShowLibrary] = useState(false);
   const [search, setSearch] = useState('');
   const [refreshMsg, setRefreshMsg] = useState('');
 
-  // Enforce noindex + custom title while mounted
   useEffect(() => {
     const prevTitle = document.title;
     document.title = 'Research Archive — David Ledbetter';
@@ -308,7 +329,7 @@ const ArchivePage = () => {
     setAuthErr('');
     try {
       const decrypted = await decryptEnvelope(envObj, pass);
-      setDoc(decrypted);
+      setBundle(decrypted);
       setActiveKey(pass.trim());
     } catch (_err) {
       setAuthErr('Invalid archive key (AES-256-GCM authentication failed).');
@@ -323,7 +344,6 @@ const ArchivePage = () => {
       .then((envObj) => {
         if (cancelled) return;
         setEnvelope(envObj);
-        // Optional client-only URL fragment (#key=...) — stripped immediately from location bar
         const hash = window.location.hash || '';
         const km = hash.match(/key=([^&]+)/);
         if (km) {
@@ -341,6 +361,12 @@ const ArchivePage = () => {
     };
   }, [fetchEnvelope, attemptUnlock]);
 
+  const handleOpenDoc = useCallback((docId) => {
+    setActiveDocId(docId);
+    setShowLibrary(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     attemptUnlock(envelope, keyInput);
@@ -353,7 +379,7 @@ const ArchivePage = () => {
       const latest = await fetchEnvelope();
       const decrypted = await decryptEnvelope(latest, activeKey);
       setEnvelope(latest);
-      setDoc(decrypted);
+      setBundle(decrypted);
       setRefreshMsg(`Synced ${decrypted.updated_utc}`);
       setTimeout(() => setRefreshMsg(''), 3500);
     } catch (_err) {
@@ -362,13 +388,25 @@ const ArchivePage = () => {
     }
   };
 
+  const activeDocObj = useMemo(() => {
+    if (!bundle) return null;
+    if (activeDocId && bundle.docs && bundle.docs[activeDocId]) {
+      return bundle.docs[activeDocId];
+    }
+    return null;
+  }, [bundle, activeDocId]);
+
+  const currentMarkdown = activeDocObj ? activeDocObj.markdown : bundle?.markdown || '';
+
   const handleDownload = () => {
-    if (!doc) return;
-    const blob = new Blob([doc.markdown], { type: 'text/markdown;charset=utf-8' });
+    if (!bundle) return;
+    const blob = new Blob([currentMarkdown], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ledbetter-research-archive-${(doc.updated_utc || 'latest').slice(0, 10)}.md`;
+    a.download = activeDocObj
+      ? activeDocObj.name
+      : `ledbetter-research-archive-${(bundle.updated_utc || 'latest').slice(0, 10)}.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -376,21 +414,35 @@ const ArchivePage = () => {
   };
 
   const handleLock = () => {
-    setDoc(null);
+    setBundle(null);
+    setActiveDocId(null);
+    setShowLibrary(false);
     setActiveKey('');
     setKeyInput('');
     setSearch('');
   };
 
+  const groupedDocs = useMemo(() => {
+    if (!bundle || !bundle.docs) return [];
+    const groups = {};
+    Object.values(bundle.docs).forEach((d) => {
+      if (!groups[d.group]) groups[d.group] = [];
+      groups[d.group].push(d);
+    });
+    return Object.entries(groups);
+  }, [bundle]);
+
+  const docCount = bundle && bundle.docs ? Object.keys(bundle.docs).length : 0;
+
   const parsed = useMemo(() => {
-    if (!doc || !doc.markdown) return { blocks: [], toc: [] };
-    return parseMarkdown(doc.markdown);
-  }, [doc]);
+    if (!currentMarkdown) return { blocks: [], toc: [] };
+    return parseMarkdown(currentMarkdown);
+  }, [currentMarkdown]);
 
   const matchCount = useMemo(() => {
-    if (!doc || !search.trim()) return 0;
+    if (!currentMarkdown || !search.trim()) return 0;
     const q = search.trim().toLowerCase();
-    const text = doc.markdown.toLowerCase();
+    const text = currentMarkdown.toLowerCase();
     let count = 0;
     let pos = 0;
     while ((pos = text.indexOf(q, pos)) !== -1) {
@@ -398,9 +450,9 @@ const ArchivePage = () => {
       pos += q.length;
     }
     return count;
-  }, [doc, search]);
+  }, [currentMarkdown, search]);
 
-  if (!doc) {
+  if (!bundle) {
     return (
       <div className="archive-shell">
         <div className="archive-lock-wrap">
@@ -408,8 +460,8 @@ const ArchivePage = () => {
             <p className="archive-eyebrow">Private Research Archive · Client-Side AES-256-GCM</p>
             <h1 className="archive-lock-title">Architecture &amp; Findings Vault</h1>
             <p className="archive-lock-desc">
-              Enter the archive key to decrypt the unified research compendium locally in your browser.
-              The key never leaves this device.
+              Enter the archive key to decrypt the unified research compendium and bundled primary
+              source documents locally in your browser. The key never leaves this device.
             </p>
 
             {loadErr ? (
@@ -453,6 +505,7 @@ const ArchivePage = () => {
               <span>CIPHER: AES-256-GCM · PBKDF2-SHA256 (600,000 ITER)</span>
               <span>
                 LAST SYNCED: {envelope ? envelope.updated_utc : 'loading...'}
+                {envelope && envelope.doc_count ? ` · ${envelope.doc_count} SOURCE DOCS` : ''}
               </span>
             </div>
           </div>
@@ -465,19 +518,34 @@ const ArchivePage = () => {
     <div className="archive-shell">
       <header className="archive-topbar">
         <div className="archive-topbar-left">
-          <span className="archive-brand">RESEARCH ARCHIVE</span>
+          <button
+            type="button"
+            className="archive-brand-btn"
+            onClick={() => handleOpenDoc(null)}
+          >
+            RESEARCH ARCHIVE
+          </button>
           <span className="archive-updated">
-            {refreshMsg || `SYNCED ${doc.updated_utc}`}
+            {refreshMsg || `SYNCED ${bundle.updated_utc}`}
           </span>
         </div>
         <div className="archive-topbar-controls">
           <input
             className="archive-search"
             type="search"
-            placeholder="Search findings..."
+            placeholder="Search current doc..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          {docCount > 0 && (
+            <button
+              type="button"
+              className={`archive-btn ${showLibrary ? 'active' : ''}`}
+              onClick={() => setShowLibrary((v) => !v)}
+            >
+              Source Docs ({docCount})
+            </button>
+          )}
           <button type="button" className="archive-btn" onClick={handleRefresh}>
             Refresh
           </button>
@@ -493,9 +561,62 @@ const ArchivePage = () => {
         </div>
       </header>
 
+      {showLibrary && (
+        <div className="archive-library-drawer">
+          <div className="archive-library-inner">
+            <div className="archive-library-head">
+              <div>
+                <p className="archive-eyebrow" style={{ marginBottom: 4 }}>
+                  Encrypted Primary Source Library ({docCount} Documents)
+                </p>
+                <p className="archive-lock-desc" style={{ marginBottom: 0 }}>
+                  Click any document to read its complete decrypted source inside this vault.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="archive-btn"
+                onClick={() => handleOpenDoc(null)}
+              >
+                Master Compendium
+              </button>
+            </div>
+            <div className="archive-library-grid">
+              {groupedDocs.map(([group, docs]) => (
+                <div key={group} className="archive-library-group">
+                  <p className="archive-toc-title">{group}</p>
+                  {docs.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      className={`archive-library-item ${activeDocId === d.id ? 'current' : ''}`}
+                      onClick={() => handleOpenDoc(d.id)}
+                    >
+                      <span className="archive-library-name">{d.name}</span>
+                      <span className="archive-library-path">{d.id}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="archive-layout">
         <aside className="archive-toc">
-          <p className="archive-toc-title">Contents</p>
+          {activeDocObj && (
+            <button
+              type="button"
+              className="archive-back-btn"
+              onClick={() => handleOpenDoc(null)}
+            >
+              ← Back to Master Compendium
+            </button>
+          )}
+          <p className="archive-toc-title">
+            {activeDocObj ? activeDocObj.name : 'Contents'}
+          </p>
           <ul className="archive-toc-list">
             {parsed.toc.map((item) => (
               <li key={item.id}>
@@ -511,10 +632,28 @@ const ArchivePage = () => {
         </aside>
 
         <main className="archive-article">
+          {activeDocObj && (
+            <div className="archive-doc-banner">
+              <div>
+                <span className="archive-eyebrow" style={{ marginBottom: 2, display: 'block' }}>
+                  {activeDocObj.group}
+                </span>
+                <code className="archive-doc-banner-path">{activeDocObj.id}</code>
+              </div>
+              <button
+                type="button"
+                className="archive-btn"
+                onClick={() => handleOpenDoc(null)}
+              >
+                ← Master Compendium
+              </button>
+            </div>
+          )}
+
           {search.trim() && (
             <div className="archive-match-banner">
               Filter highlight: &ldquo;{search.trim()}&rdquo; — {matchCount} match
-              {matchCount === 1 ? '' : 'es'} across archive
+              {matchCount === 1 ? '' : 'es'} in {activeDocObj ? activeDocObj.name : 'Master Compendium'}
             </div>
           )}
 
@@ -525,12 +664,12 @@ const ArchivePage = () => {
               const Tag = `h${blk.level}`;
               return (
                 <Tag key={k} id={blk.id}>
-                  {renderInline(blk.text, search, k)}
+                  {renderInline(blk.text, search, k, handleOpenDoc)}
                 </Tag>
               );
             }
             if (blk.type === 'p') {
-              return <p key={k}>{renderInline(blk.text, search, k)}</p>;
+              return <p key={k}>{renderInline(blk.text, search, k, handleOpenDoc)}</p>;
             }
             if (blk.type === 'code') {
               return (
@@ -543,7 +682,9 @@ const ArchivePage = () => {
               return (
                 <blockquote key={k} className="archive-quote">
                   {blk.lines.map((ql, qi) => (
-                    <p key={`${k}-q${qi}`}>{renderInline(ql, search, `${k}-q${qi}`)}</p>
+                    <p key={`${k}-q${qi}`}>
+                      {renderInline(ql, search, `${k}-q${qi}`, handleOpenDoc)}
+                    </p>
                   ))}
                 </blockquote>
               );
@@ -552,7 +693,9 @@ const ArchivePage = () => {
               return (
                 <ul key={k}>
                   {blk.items.map((it, ii) => (
-                    <li key={`${k}-li${ii}`}>{renderInline(it, search, `${k}-li${ii}`)}</li>
+                    <li key={`${k}-li${ii}`}>
+                      {renderInline(it, search, `${k}-li${ii}`, handleOpenDoc)}
+                    </li>
                   ))}
                 </ul>
               );
@@ -561,7 +704,9 @@ const ArchivePage = () => {
               return (
                 <ol key={k}>
                   {blk.items.map((it, ii) => (
-                    <li key={`${k}-li${ii}`}>{renderInline(it, search, `${k}-li${ii}`)}</li>
+                    <li key={`${k}-li${ii}`}>
+                      {renderInline(it, search, `${k}-li${ii}`, handleOpenDoc)}
+                    </li>
                   ))}
                 </ol>
               );
@@ -573,7 +718,9 @@ const ArchivePage = () => {
                     <thead>
                       <tr>
                         {blk.headers.map((h, hi) => (
-                          <th key={`${k}-th${hi}`}>{renderInline(h, search, `${k}-th${hi}`)}</th>
+                          <th key={`${k}-th${hi}`}>
+                            {renderInline(h, search, `${k}-th${hi}`, handleOpenDoc)}
+                          </th>
                         ))}
                       </tr>
                     </thead>
@@ -582,7 +729,7 @@ const ArchivePage = () => {
                         <tr key={`${k}-tr${ri}`}>
                           {row.map((cell, ci) => (
                             <td key={`${k}-td${ri}-${ci}`}>
-                              {renderInline(cell, search, `${k}-td${ri}-${ci}`)}
+                              {renderInline(cell, search, `${k}-td${ri}-${ci}`, handleOpenDoc)}
                             </td>
                           ))}
                         </tr>
