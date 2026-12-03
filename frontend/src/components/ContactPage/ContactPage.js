@@ -11,8 +11,8 @@ import Carousel from '../SwipeableGridPage/Carousel';
 const RESUME_URL = 'https://davidamosledbetter-portfolio.s3.amazonaws.com/resume';
 // Two CVs beside the one-page résumé: a two-page short CV and the full standard CV
 // (every role, research result and publication).
-const CV_SHORT_URL = 'https://davidamosledbetter-portfolio.s3.amazonaws.com/cv-short';
-const CV_STANDARD_URL = 'https://davidamosledbetter-portfolio.s3.amazonaws.com/cv-standard';
+// One résumé and one CV (David, 2026-12-03). The CV is the full one; the two-page short CV is no longer linked.
+const CV_URL = 'https://davidamosledbetter-portfolio.s3.amazonaws.com/cv-standard';
 
 // The phone number, the contact card and the CV with the number show only on a private
 // link, /c/<link id> (David's call, 2026-11-09; before that they were on every page). The
@@ -68,7 +68,7 @@ const usePrivateContact = () => {
     exclusive,
     phone,
     vcardUrl: exclusive ? `${base}/david-ledbetter.vcf` : null,
-    cvShortUrl: exclusive ? `${base}/cv-exclusive` : CV_SHORT_URL,
+    cvUrl: exclusive ? `${base}/cv-exclusive` : CV_URL, // a private link carries its own CV
   };
 };
 
@@ -76,7 +76,7 @@ const usePrivateContact = () => {
 // The tile carousel (contact links, resume, CVs, Connect your Claude) sits right under the
 // intro so the calls to action are near the top; the message form stays at the bottom.
 export const ContactTiles = ({ flat = false }) => {
-  const { exclusive, phone, vcardUrl, cvShortUrl } = usePrivateContact();
+  const { exclusive, phone, vcardUrl, cvUrl } = usePrivateContact();
   const RESUME_ASKED_KEY = 'ledbettergpt_resume_asked';
   const [resumePrompt, setResumePrompt] = useState(false);
   const [recruiterNote, setRecruiterNote] = useState('');
@@ -149,8 +149,7 @@ export const ContactTiles = ({ flat = false }) => {
     { key: 'github', icon: faGithub, label: 'GitHub', href: 'https://github.com/dledbetter123' },
     { key: 'instagram', icon: faInstagram, label: 'Instagram', href: 'https://www.instagram.com/davbetter', external: true },
     { key: 'resume', icon: faFileLines, label: 'Resume', href: RESUME_URL, external: true, onClick: onResumeClick },
-    { key: 'cv-short', icon: faGraduationCap, label: 'CV (short)', href: cvShortUrl, external: true },
-    { key: 'cv-standard', icon: faGraduationCap, label: 'CV (standard)', href: CV_STANDARD_URL, external: true },
+    { key: 'cv', icon: faGraduationCap, label: 'CV', href: cvUrl, external: true },
     // Adds LedbetterLM (the /api/mcp server) to the visitor's own Claude.
     { key: 'claude', icon: faRobot, label: 'Connect your Claude', href: '/connect' },
   ].filter(Boolean);
