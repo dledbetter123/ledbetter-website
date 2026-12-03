@@ -1,14 +1,7 @@
 // src/components/AboutPage/AboutPage.js
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import './AboutPage.css';
-import TypingText from '../TypingText/TypingText';
+import React from 'react';
 
-// About *me* — résumé/projects, with section headings. The reveal is orchestrated:
-// headings type in (slower, and concurrently if several scroll in together), while the
-// body paragraphs shimmer-decode one at a time in the order they became visible, each
-// only after its own heading has finished typing.
-const HEADING_SPEED = 75; // ms/char — deliberately slower than the bodies' decode
-
+// About me, in sections: a heading on the left, its paragraphs on the right (styled in Home.css).
 const CONTENT = [
   { key: 'h0', type: 'heading', tag: 'h1', sec: 0, text: 'About Me' },
   {
@@ -47,100 +40,22 @@ const CONTENT = [
   },
 ];
 
-const byKey = Object.fromEntries(CONTENT.map((i) => [i.key, i]));
+const SECTIONS = CONTENT.filter((i) => i.type === 'heading').map((h) => ({
+  title: h.sec === 0 ? 'In short' : h.text,
+  paragraphs: CONTENT.filter((i) => i.type === 'body' && i.sec === h.sec).map((i) => i.text),
+}));
 
-const AboutPage = () => {
-  const itemRefs = useRef({});
-  const [started, setStarted] = useState({}); // key -> bool (animation released)
-  const headingDone = useRef({}); // sec -> bool
-  const queue = useRef([]); // body keys, in the order they became visible
-  const active = useRef(null); // body key currently decoding
-  const seen = useRef({}); // key -> already observed
-
-  const startItem = useCallback((key) => {
-    setStarted((s) => (s[key] ? s : { ...s, [key]: true }));
-  }, []);
-
-  // Release the next queued body, but only once its heading has typed.
-  const pump = useCallback(() => {
-    if (active.current) return;
-    const nextKey = queue.current[0];
-    if (!nextKey) return;
-    if (!headingDone.current[byKey[nextKey].sec]) return;
-    active.current = nextKey;
-    startItem(nextKey);
-  }, [startItem]);
-
-  const handleVisible = useCallback(
-    (item) => {
-      if (seen.current[item.key]) return;
-      seen.current[item.key] = true;
-      if (item.type === 'heading') {
-        startItem(item.key); // headings type right away (concurrent)
-      } else {
-        queue.current.push(item.key); // bodies wait their turn
-        pump();
-      }
-    },
-    [startItem, pump]
-  );
-
-  const handleDone = useCallback(
-    (item) => {
-      if (item.type === 'heading') {
-        headingDone.current[item.sec] = true;
-        pump();
-      } else {
-        active.current = null;
-        queue.current = queue.current.filter((k) => k !== item.key);
-        pump();
-      }
-    },
-    [pump]
-  );
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-          .forEach((e) => {
-            const item = byKey[e.target.dataset.key];
-            if (item) handleVisible(item);
-            observer.unobserve(e.target);
-          });
-      },
-      { threshold: 0, rootMargin: '0px 0px -10% 0px' }
-    );
-    Object.values(itemRefs.current).forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, [handleVisible]);
-
-  return (
-    <div className="aboutPage">
-      <div className="content">
-        {CONTENT.map((item) => (
-          <div
-            key={item.key}
-            data-key={item.key}
-            ref={(el) => {
-              itemRefs.current[item.key] = el;
-            }}
-          >
-            <TypingText
-              as={item.tag || 'p'}
-              effect={item.type === 'heading' ? 'type' : 'scramble'}
-              speed={item.type === 'heading' ? HEADING_SPEED : undefined}
-              text={item.text}
-              start={!!started[item.key]}
-              onDone={() => handleDone(item)}
-            />
-          </div>
-        ))}
+const AboutPage = () => (
+  <div className="hm-about">
+    {SECTIONS.map((s) => (
+      <div className="hm-about-row" key={s.title}>
+        <h3>{s.title}</h3>
+        <div>
+          {s.paragraphs.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+        </div>
       </div>
-    </div>
-  );
-};
+    ))}
+  </div>
+);
 
 export default AboutPage;

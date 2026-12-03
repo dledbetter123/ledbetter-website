@@ -75,7 +75,7 @@ const usePrivateContact = () => {
 
 // The tile carousel (contact links, resume, CVs, Connect your Claude) sits right under the
 // intro so the calls to action are near the top; the message form stays at the bottom.
-export const ContactTiles = () => {
+export const ContactTiles = ({ flat = false }) => {
   const { exclusive, phone, vcardUrl, cvShortUrl } = usePrivateContact();
   const RESUME_ASKED_KEY = 'ledbettergpt_resume_asked';
   const [resumePrompt, setResumePrompt] = useState(false);
@@ -173,6 +173,38 @@ export const ContactTiles = () => {
   const slides = [];
   for (let i = 0; i < tiles.length; i += 4) {
     slides.push({ content: <div className="contactGrid">{tiles.slice(i, i + 4).map(tile)}</div> });
+  }
+
+  // The home page lists every link at once (styled in Home.css); the carousel is the older layout.
+  if (flat) {
+    return (
+      <div className="hm-links-wrap">
+        {exclusive && <p className="hm-note">Only your link shows this contact info.</p>}
+        <div className="hm-links">
+          {tiles.map((t) => (
+            <a
+              key={t.key}
+              href={t.href}
+              className="hm-link"
+              download={t.download}
+              onClick={t.onClick}
+              {...(t.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              <FontAwesomeIcon icon={t.icon} className="hm-link-icon" />
+              <span>{t.label}{t.sub && <small>{t.sub}</small>}</span>
+            </a>
+          ))}
+        </div>
+        {resumePrompt && (
+          <div className="hm-prompt">
+            <p>Quick one before you view it: are you a recruiter?</p>
+            <button type="button" className="hm-btn" onClick={() => answerRecruiter(true)}>Yes</button>
+            <button type="button" className="hm-btn" onClick={() => answerRecruiter(false)}>No</button>
+          </div>
+        )}
+        {recruiterNote && <p className="hm-note">{recruiterNote}</p>}
+      </div>
+    );
   }
 
   return (
