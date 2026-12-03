@@ -1770,6 +1770,9 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 			answer = "I dug through my repos but couldn't pull that together — try rephrasing, or check the contact section to reach me directly."
 		}
 		answer = scrubResearchCode(req.Message, answer)
+		if st.Limited {
+			answer = shortAnswer(answer, 3, 480) // the model was told to be brief; this makes it so
+		}
 	} // end of the (non-handoff) worker model branch
 	if handoffReply == "" && guardReason != "" && revealsMethod(answer) {
 		answer = protectionsReply

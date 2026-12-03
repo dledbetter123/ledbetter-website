@@ -126,6 +126,23 @@ func TestEndsChat(t *testing.T) {
 	}
 }
 
+func TestShortAnswer(t *testing.T) {
+	long := "David works at Apple. He builds **multi-agent** systems!\n\n- He trained models.\n- He also did research. And more. And more still."
+	if got := shortAnswer(long, 3, 480); got != "David works at Apple. He builds multi-agent systems! - He trained models." {
+		t.Errorf("three sentences: %q", got)
+	}
+	if got := shortAnswer("One short line", 3, 480); got != "One short line" {
+		t.Errorf("short text is left alone: %q", got)
+	}
+	got := shortAnswer(strings.Repeat("word ", 300), 3, 480)
+	if n := len([]rune(got)); n > 481 || !strings.HasSuffix(got, "…") || strings.HasSuffix(got, " …") {
+		t.Errorf("long unpunctuated text: %d runes, ends %q", n, got[len(got)-12:])
+	}
+	if got := shortAnswer("Version 2.5 shipped. Done.", 1, 480); got != "Version 2.5 shipped." {
+		t.Errorf("a decimal point is not a sentence end: %q", got)
+	}
+}
+
 // What visitors see must not say how they are recognized. (The two closing messages of an ended
 // chat say the address was flagged, in David's words; they are checked in TestEndsChat instead.)
 func TestVisitorFacingTextHidesTheMethod(t *testing.T) {
