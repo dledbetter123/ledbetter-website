@@ -14,6 +14,16 @@ import './Home.css';
 // ground, white type, one green accent, hairlines between sections. It keeps the site's Matrix
 // character: monospace type, titles that type in, and text that decodes from random glyphs. Sections: hero, work, publications, about, contact.
 
+// Submitted 2026-11-20 with Anupam Joshi; the workshop is non-archival and not anonymous. Update the
+// title's tag, the citation and the footer when the decision comes in.
+const SentinelPublication = {
+  title: "SENTINEL: Relation-Context Intrusion Detection (AICS 2027, under review)",
+  citation:
+    "Ledbetter, D., & Joshi, A. (2026). SENTINEL: Lightweight Relation-Context Intrusion Detection at Analyst Alert Budgets. Submitted to AICS 2027, the AAAI-27 Workshop on AI for Cyber Security. SENTINEL, a lightweight relation-context detector, finds about 7x more attack nodes than ORTHRUS and 2x more than Velox within 93 alerts, at a fraction of their cost; benchmark choices can reverse which detector looks better.",
+  url: "/portfolio/thesis",
+  footer: "Under review · read the thesis →",
+};
+
 const ImpostorsPublication = {
   title: "Impostors Among Us (IEEE 2025)",
   citation:
@@ -32,7 +42,7 @@ const DronePublication = {
 
 // Project cards come from data/projects.js; each opens its own chat page.
 
-const PUBLICATIONS = [ImpostorsPublication, DronePublication];
+const PUBLICATIONS = [SentinelPublication, ImpostorsPublication, DronePublication];
 
 // One project in the work list. A real link, so it can be opened in a new tab and read by crawlers.
 // The title types in when it scrolls into view; once it has, the description decodes.
@@ -59,8 +69,8 @@ const Publication = ({ pub }) => {
     </>
   );
   return pub.url ? (
-    <a className="hm-pub" href={pub.url} target="_blank" rel="noopener noreferrer"
-       onClick={() => logCardClick('publication', pub.title)}>{body}</a>
+    <a className="hm-pub" href={pub.url} onClick={() => logCardClick('publication', pub.title)}
+       {...(pub.url.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{body}</a>
   ) : (
     <div className="hm-pub">{body}</div>
   );
