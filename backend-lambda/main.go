@@ -959,6 +959,35 @@ func isGoogleAgent(r *http.Request) bool {
 		strings.Contains(ua, "apis-google")
 }
 
+// indexCrawlerTokens name search and SEO crawlers, which render pages in a headless
+// browser. A /projects/<slug> page sends its starter question on load, so a crawler's
+// render would otherwise spend a model turn, and whatever the model said could end up
+// in a search index. Fetchers that act for a person (ChatGPT-User, Claude-User,
+// Perplexity-User) are deliberately absent.
+var indexCrawlerTokens = []string{
+	"googlebot", "google-inspectiontool", "googleother", "storebot-google", "adsbot-google",
+	"bingbot", "bingpreview", "msnbot", "adidxbot",
+	"ahrefsbot", "semrushbot", "mj12bot", "dotbot", "rogerbot", "dataforseobot", "serpstatbot", "barkrowler",
+	"yandexbot", "baiduspider", "duckduckbot", "applebot", "petalbot", "seznambot",
+	"gptbot", "oai-searchbot", "claudebot", "perplexitybot", "ccbot", "bytespider", "amazonbot",
+	"meta-externalagent", "facebookexternalhit",
+}
+
+// isIndexCrawler reports whether the caller is a search or SEO crawler. Turns that come
+// through the MCP endpoint are exempt: someone connected that agent on purpose.
+func isIndexCrawler(r *http.Request) bool {
+	ua := strings.ToLower(r.Header.Get("User-Agent"))
+	if strings.HasPrefix(ua, "mcp ·") {
+		return false
+	}
+	for _, t := range indexCrawlerTokens {
+		if strings.Contains(ua, t) {
+			return true
+		}
+	}
+	return false
+}
+
 // isInstagram reports whether the caller arrived through the Instagram in-app
 // browser, which tags its User-Agent with an "Instagram <version>" token. Used to
 // add a one-time, casual nudge inviting the visitor to follow @davbetter.
@@ -1515,6 +1544,27 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		fmt.Fprint(w, greeting)
+		return
+	}
+
+	// A search or SEO crawler rendering a /projects/<slug> page. The page sends its
+	// starter question on load and the widget seeds its opener in `history`, so the
+	// check above never sees these. Serve a fixed note instead of a model answer (no
+	// spend, nothing loose to index) and log the turn like any other. The visit itself
+	// is already in the CloudFront visitor log.
+	if isIndexCrawler(r) {
+		note := "LedbetterLM answers questions from people visiting this site, so search " +
+			"crawlers get this note instead of a generated answer. The project's own " +
+			"write-up is on this page."
+		cseq, _ := addN(ctx, "seq#"+session, 1)
+		enqueueTurn(ctx, queuedEvent{
+			Type: "turn", Session: session, Seq: cseq, UserMsg: req.Message, Answer: note,
+			IP: clientIP(r), UserAgent: r.Header.Get("User-Agent"), Provider: "crawler",
+			Model: "(none)", CostNote: " (search crawler, no model call)",
+		})
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		fmt.Fprint(w, note)
 		return
 	}
 
