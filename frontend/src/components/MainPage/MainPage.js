@@ -114,7 +114,7 @@ const MainPage = () => {
 
       <main>
         <section className="hm-hero">
-          <div className="hm-hero-art"><SynapseArt piece="network" /></div>
+          <div className="hm-hero-art"><SynapseArt piece="brain3d" /></div>
           <div className="hm-hero-text">
             <p className="hm-eyebrow">ML &amp; full-stack engineer · Apple · MS Computer Science, UMBC</p>
             <Typed as="h1" text="David Ledbetter" speed={70} onDone={() => setNameDone(true)} />
@@ -138,7 +138,7 @@ const MainPage = () => {
         </section>
 
         <section className="hm-sec" id="publications">
-          <SynapseArt className="hm-opener" piece="cleft" />
+          <SynapseArt className="hm-opener" piece="synapses" />
           <header className="hm-sec-head">
             <p className="hm-eyebrow">Papers &amp; talks</p>
             <h2>Publications &amp; presentations</h2>

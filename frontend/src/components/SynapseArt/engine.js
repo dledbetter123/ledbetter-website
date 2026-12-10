@@ -2,7 +2,7 @@
    The engine is ported from the Messier Labs site's art (corticalml.com, art.js): each piece draws
    into a character grid (density plus explicit characters) rendered as three <pre> layers
    (dim green, green, bright green), about 30 times a second and only while on screen.
-   Pieces: network (hero), axon, cleft, arbor, pair (section openers). */
+   Pieces: brain3d (hero), axon, synapses, arbor, pair (section openers); network drives pair. */
 
 const TAU = Math.PI * 2;
 const RAMP = ' .:-=+*#%@';
@@ -316,66 +316,202 @@ function axon() {
   };
 }
 
-/* ============ cleft: vesicles release transmitter across the synaptic cleft ============ */
-function cleft() {
+/* ============ synapses: a row of synapses on one dendrite, firing on their own and in volleys ============ */
+function synapses() {
   return {
     init(st, g) {
-      const W = g.W, H = g.H, cw = g.cw, ch = g.ch, r = rng(41), narrow = W < 560;
-      const gap = Math.max(cw * 6, Math.min(W * 0.06, cw * 9)), cx = W * (narrow ? 0.52 : 0.46);
-      st.Rd = H * 0.4; st.mid = H * 0.5;
-      st.dome = { x: cx - gap / 2 - st.Rd, y: st.mid };
-      st.mx = cx + gap / 2; // postsynaptic membrane
-      st.ves = [];
-      for (let i = 0; i < 40 && st.ves.length < (narrow ? 9 : 13); i++) {
-        const a = (r() - 0.5) * 2.4, d = st.Rd * (0.25 + r() * 0.6);
-        const p = { x: st.dome.x + Math.cos(a) * d, y: st.dome.y + Math.sin(a) * d * 0.95, ph: r() * TAU };
-        if (st.ves.every((q) => Math.abs(q.x - p.x) > cw * 2 || Math.abs(q.y - p.y) > ch * 1.2)) st.ves.push(p);
+      const W = g.W, H = g.H, cw = g.cw, ch = g.ch, r = rng(53), narrow = W < 560;
+      const yd = (x) => H * 0.5 + Math.sin(x / W * TAU * 0.9 + 0.5) * H * 0.07;
+      const pts = []; for (let x = -cw; x <= W + cw; x += 3) pts.push({ x, y: yd(x) });
+      st.D = measure(pts); st.yd = yd;
+      const K = narrow ? 4 : Math.max(5, Math.round(W / 150));
+      st.syn = [];
+      for (let k = 0; k < K; k++) {
+        const x = (k + 0.5) / K * W + (r() - 0.5) * W / K * 0.3, side = k % 2 ? 1 : -1, y0 = yd(x);
+        const cap = { x, y: y0 + side * ch }, bout = { x, y: y0 + side * ch * 3 };
+        const from = { x: x + (r() - 0.5) * W / K * 0.9, y: side < 0 ? -ch : H + ch };
+        const P = bez(from, { x: (from.x + x) / 2 + (r() - 0.5) * 40, y: (from.y + bout.y) / 2 }, bout, 30);
+        st.syn.push({ x, cap, bout, P, next: 0.2 + r() * 2.5, spikes: [], flash: 0 });
       }
-      st.receptors = []; for (let k = -2; k <= 2; k++) st.receptors.push({ y: st.mid + k * ch * 1.6, hot: 0 });
-      st.tx = []; st.epsp = []; st.time = 0; st.next = 0.4; st.r = rng(9); st.spike = null; st.fuse = null;
-      st.dust = dust(r, W, H, 1300);
+      st.waves = []; st.ves = []; st.time = 0; st.r = rng(17); st.volley = 3 + st.r() * 2;
+      st.dust = dust(r, W, H, 1200);
     },
     draw(g, st, t, dt) {
-      const cw = g.cw, ch = g.ch, W = g.W;
-      st.time += dt;
-      if (st.time >= st.next && !st.spike) st.spike = { x: 0 };
-      if (st.spike) {
-        st.spike.x += W * 0.55 * dt;
-        if (st.spike.x >= st.dome.x) { // release: a docked vesicle fuses and empties into the cleft
-          st.spike = null; st.next = st.time + 1.6 + st.r() * 1.2;
-          const a = (st.r() - 0.5) * 1.2, fx = st.dome.x + Math.cos(a) * st.Rd, fy = st.dome.y + Math.sin(a) * st.Rd;
-          st.fuse = { x: fx, y: fy, age: 0 };
-          for (let k = 0; k < 16; k++) st.tx.push({ x: fx, y: fy, vy: (st.r() - 0.5) * 60, vx: 30 + st.r() * 50, age: 0 });
+      const cw = g.cw, W = g.W;
+      st.time += dt; const T = st.time;
+      if (T >= st.volley) { // now and then every synapse fires together
+        st.syn.forEach((S) => { S.next = Math.min(S.next, T + st.r() * 0.25); });
+        st.volley = T + 5 + st.r() * 4;
+      }
+      st.syn.forEach((S) => {
+        if (T >= S.next) { S.spikes.push(0); S.next = T + 0.9 + st.r() * 2.2; }
+        for (let i = S.spikes.length - 1; i >= 0; i--) {
+          S.spikes[i] += S.P.total / 0.75 * dt;
+          if (S.spikes[i] >= S.P.total) {
+            S.spikes.splice(i, 1); S.flash = 1;
+            for (let k = 0; k < 4; k++) st.ves.push({ x0: S.bout.x + (st.r() - 0.5) * cw * 2, y0: S.bout.y, x1: S.cap.x + (st.r() - 0.5) * cw * 2, y1: S.cap.y, age: -k * 0.04, life: 0.3 });
+            st.waves.push({ x: S.x, age: 0 });
+          }
         }
-      }
-      for (let i = st.tx.length - 1; i >= 0; i--) {
-        const p = st.tx[i]; p.age += dt;
-        p.x += (p.vx + (st.r() - 0.5) * 80) * dt; p.y += (p.vy + (st.r() - 0.5) * 120) * dt;
-        if (p.x >= st.mx - cw * 1.2) { // binds to the nearest receptor, or is cleared
-          let best = null; st.receptors.forEach((R) => { if (!best || Math.abs(R.y - p.y) < Math.abs(best.y - p.y)) best = R; });
-          if (best && Math.abs(best.y - p.y) < ch * 1.5) { best.hot = 1; if (!st.epsp.length) st.epsp.push({ x: st.mx + cw }); }
-          st.tx.splice(i, 1);
-        } else if (p.age > 2.5) st.tx.splice(i, 1);
-      }
-      st.receptors.forEach((R) => { R.hot = Math.max(0, R.hot - dt * 1.5); });
-      for (let i = st.epsp.length - 1; i >= 0; i--) { st.epsp[i].x += W * 0.25 * dt; if (st.epsp[i].x > W + cw * 4) st.epsp.splice(i, 1); }
-      if (st.fuse) { st.fuse.age += dt; if (st.fuse.age > 0.6) st.fuse = null; }
+        S.flash = Math.max(0, S.flash - dt * 1.5);
+      });
+      for (let i = st.waves.length - 1; i >= 0; i--) { st.waves[i].age += dt; if (st.waves[i].age > 1.6) st.waves.splice(i, 1); }
+      for (let i = st.ves.length - 1; i >= 0; i--) { st.ves[i].age += dt; if (st.ves[i].age > st.ves[i].life) st.ves.splice(i, 1); }
 
       drawDust(g, st.dust, t);
-      // presynaptic terminal: a rounded bouton narrowing to the axon on the left
-      const D = st.dome, Rd = st.Rd, open = Math.PI - Math.asin(0.45);
-      g.arc(D.x, D.y, Rd, -open, open, 1, 4); // the bouton, open on the left where the axon comes in
-      const nx = D.x + Math.cos(open) * Rd;
-      for (let x = 0; x <= nx; x += cw * 0.6) { g.put(x, st.mid - Rd * 0.45, '-', 1, 4); g.put(x, st.mid + Rd * 0.45, '-', 1, 4); }
-      st.ves.forEach((v) => g.put(v.x + Math.sin(t * 0.9 + v.ph) * 2, v.y + Math.cos(t * 0.7 + v.ph) * 1.5, 'o', 1, 5));
-      if (st.fuse) { g.put(st.fuse.x, st.fuse.y, '@', 2, 8); g.glow(st.fuse.x, st.fuse.y, cw * 3, 0.6 * (1 - st.fuse.age / 0.6)); }
-      if (st.spike) { g.put(st.spike.x, st.mid, '@', 2, 8); g.glow(st.spike.x, st.mid, cw * 3, 0.5); for (let k = 1; k <= 4; k++) g.put(st.spike.x - k * cw, st.mid, k <= 1 ? '*' : '-', k <= 1 ? 2 : 1, 7); }
-      // postsynaptic side: membrane with receptors, the dendrite running off to the right
-      for (let y = st.mid - Rd * 1.05; y <= st.mid + Rd * 1.05; y += ch) g.put(st.mx, y, '|', 1, 4);
-      st.receptors.forEach((R) => g.put(st.mx - cw * 0.9, R.y, R.hot > 0.2 ? '}' : ']', R.hot > 0.2 ? 2 : 1, 6));
-      for (let x = st.mx + cw; x <= W + cw; x += cw * 0.6) { g.put(x, st.mid - Rd * 1.05, '-', 0, 2); g.put(x, st.mid + Rd * 1.05, '-', 0, 2); }
-      st.epsp.forEach((E) => { for (let y = st.mid - Rd * 0.85; y <= st.mid + Rd * 0.85; y += ch) { g.put(E.x, y, ')', 2, 6); g.put(E.x - cw, y, ')', 1, 5); } });
-      st.tx.forEach((p) => g.put(p.x, p.y, '.', 2, 7));
+      drawPath(g, st.D, 1, 2, '=');
+      st.waves.forEach((w) => { // the response spreads both ways along the dendrite and fades
+        const a = 1 - w.age / 1.6;
+        [-1, 1].forEach((d) => {
+          const x = w.x + d * W * 0.3 * w.age, y = st.yd(x);
+          g.glow(x, y, cw * 3, 0.5 * a); if (a > 0.35) g.put(x, y, '#', 2, 6);
+        });
+      });
+      st.syn.forEach((S) => {
+        drawPath(g, S.P, 1, 2);
+        const hot = S.flash > 0.25, L = hot ? 2 : 1;
+        g.put(S.bout.x - cw, S.bout.y, '(', L, 5); g.put(S.bout.x, S.bout.y, 'o', L, 5); g.put(S.bout.x + cw, S.bout.y, ')', L, 5);
+        for (let k = -1; k <= 1; k++) g.put(S.cap.x + k * cw, S.cap.y, '-', hot ? 2 : 1, 5);
+        S.spikes.forEach((s) => spike(g, S.P, s));
+      });
+      st.ves.forEach((v) => { if (v.age < 0) return; const f = ease(v.age / v.life); g.put(v.x0 + (v.x1 - v.x0) * f, v.y0 + (v.y1 - v.y0) * f, '.', 2, 7); });
+    },
+  };
+}
+
+/* ============ brain3d: a cluster of neurons in 3D, turning slowly while it fires ============ */
+const v3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  len: (a) => Math.hypot(a[0], a[1], a[2]),
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+function randDir(r) { const z = r() * 2 - 1, th = r() * TAU, s = Math.sqrt(1 - z * z); return [s * Math.cos(th), z, s * Math.sin(th)]; }
+function brain3d() {
+  const REFR = 1.6, CAM = 3.4, LIGHT = v3.norm([-0.45, -0.55, 0.7]);
+  const near = (z) => clamp((z + 1) / 2, 0, 1); // 0 at the back of the cluster, 1 at the front
+  const layerOf = (z) => (near(z) > 0.6 ? 1 : 0);
+  const priOf = (z) => 1 + Math.round(near(z) * 10); // nearer things draw over farther ones
+  function project(st, p) {
+    const x1 = p[0] * st.ca + p[2] * st.sa, z1 = -p[0] * st.sa + p[2] * st.ca;
+    const y1 = p[1] * st.cb - z1 * st.sb, z2 = p[1] * st.sb + z1 * st.cb, k = CAM / (CAM - z2);
+    return { x: st.cx + x1 * st.S * k, y: st.cy + y1 * st.S * k, z: z2, k };
+  }
+  function seg(g, a, b, layer, pri) {
+    const dx = b.x - a.x, dy = b.y - a.y, c = slopeChar(dx, dy);
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx) / g.cw, Math.abs(dy) / g.ch) * 1.3));
+    for (let k = 0; k <= n; k++) g.put(a.x + dx * k / n, a.y + dy * k / n, c, layer, pri);
+  }
+  function along(e, s) {
+    const c = e.cum; if (s <= 0) return e.pts[0]; if (s >= e.total) return e.pts[e.pts.length - 1];
+    let lo = 0, hi = c.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] < s) lo = m; else hi = m; }
+    const f = (s - c[lo]) / ((c[hi] - c[lo]) || 1), a = e.pts[lo], b = e.pts[hi];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  function fire(st, n) {
+    if (st.time - n.last < REFR) return;
+    n.last = st.time; n.glow = 1; n.v = 0;
+    st.edges.forEach((e) => { if (e.a === n.i) st.spikes.push({ e, s: 0, v: e.total / (0.9 + st.r() * 0.5) }); });
+  }
+  function step(st, dt) {
+    st.time += dt; const T = st.time;
+    for (let i = st.pend.length - 1; i >= 0; i--) {
+      const q = st.pend[i]; if (T < q.t) continue;
+      st.pend.splice(i, 1); const n = st.nodes[q.n]; n.v += 1; n.glow = Math.max(n.glow, 0.3); if (n.v >= 0.95) fire(st, n);
+    }
+    for (let i = st.spikes.length - 1; i >= 0; i--) {
+      const sp = st.spikes[i]; sp.s += sp.v * dt;
+      if (sp.s < sp.e.total) continue;
+      st.spikes.splice(i, 1); const e = sp.e; e.flash = 1;
+      for (let k = 0; k < 5; k++) st.ves.push({ a: e.term, b: v3.add(e.post, v3.mul(randDir(st.r), st.rs * 0.6)), age: -k * 0.03, life: 0.35 + st.r() * 0.2 });
+      if (st.r() < st.p) st.pend.push({ t: T + 0.3, n: e.b });
+    }
+    for (let i = st.ves.length - 1; i >= 0; i--) { st.ves[i].age += dt; if (st.ves[i].age > st.ves[i].life) st.ves.splice(i, 1); }
+    st.edges.forEach((e) => { e.flash = Math.max(0, e.flash - dt * 1.5); });
+    st.nodes.forEach((n) => { n.v *= Math.exp(-dt * 0.5); n.glow = Math.max(0, n.glow - dt * 0.8); });
+    if (T >= st.nextSeed) { fire(st, st.nodes[Math.floor(st.r() * st.nodes.length)]); st.nextSeed = T + 0.45 + st.r() * 0.8; }
+  }
+  return {
+    init(st, g) {
+      const W = g.W, H = g.H, narrow = W < 560, r = rng(19), N = narrow ? 9 : 12;
+      st.S = Math.min(W * 0.42, H * 0.44); st.cx = W / 2; st.cy = H / 2; st.rs = 0.105; st.p = 0.5; st.r = rng(61);
+      st.nodes = [];
+      for (let tries = 0; st.nodes.length < N && tries < 4000; tries++) {
+        const p = [r() * 2 - 1, (r() * 2 - 1) * 0.8, r() * 2 - 1];
+        if (v3.len(p) > 1) continue;
+        if (st.nodes.every((q) => v3.len(v3.sub(q.p, p)) > 0.48)) st.nodes.push({ p, i: st.nodes.length, v: 0, glow: 0, last: -99, dend: [] });
+      }
+      st.nodes.forEach((n) => {
+        for (let j = 0; j < 5; j++) {
+          const d = randDir(r), a = v3.add(n.p, v3.mul(d, st.rs)), b = v3.add(a, v3.mul(d, 0.12 + r() * 0.1));
+          n.dend.push([a, b]);
+          for (let s = 0; s < 2; s++) if (r() < 0.75) { const d2 = v3.norm(v3.add(d, v3.mul(randDir(r), 0.8))); n.dend.push([b, v3.add(b, v3.mul(d2, 0.07 + r() * 0.06))]); }
+        }
+      });
+      st.edges = [];
+      st.nodes.forEach((A) => {
+        const near2 = st.nodes.filter((B) => B !== A).sort((x, y) => v3.len(v3.sub(x.p, A.p)) - v3.len(v3.sub(y.p, A.p))).slice(0, 2);
+        near2.forEach((B) => {
+          const d = v3.len(v3.sub(B.p, A.p)), u = v3.norm(v3.sub(B.p, A.p));
+          const tdir = v3.norm(v3.add(v3.mul(u, -1), v3.mul(randDir(r), 0.7)));
+          const post = v3.add(B.p, v3.mul(tdir, st.rs * 1.15)), term = v3.add(B.p, v3.mul(tdir, st.rs * 2.1));
+          const start = v3.add(A.p, v3.mul(u, st.rs * 1.1)), c = v3.add(v3.mul(v3.add(start, term), 0.5), v3.mul(randDir(r), 0.2 * d));
+          const pts = [], cum = [0];
+          for (let k = 0; k <= 36; k++) {
+            const t = k / 36, w = 1 - t;
+            pts.push([0, 1, 2].map((i) => w * w * start[i] + 2 * w * t * c[i] + t * t * term[i]));
+            if (k) cum.push(cum[k - 1] + v3.len(v3.sub(pts[k], pts[k - 1])));
+          }
+          st.edges.push({ a: A.i, b: B.i, pts, cum, total: cum[cum.length - 1], term, post, flash: 0 });
+        });
+      });
+      st.dust = []; for (let i = 0; i < (narrow ? 60 : 100); i++) st.dust.push(v3.mul(randDir(r), 1.1 + r() * 0.6));
+      st.time = 0; st.spikes = []; st.ves = []; st.pend = []; st.nextSeed = 0.1; st.warm = false;
+    },
+    draw(g, st, t, dt) {
+      if (!st.warm) { for (let k = 0; k < 150; k++) step(st, 1 / 30); st.warm = true; }
+      if (dt > 0) step(st, dt);
+      const yaw = t * 0.22, pitch = 0.3 + Math.sin(t * 0.13) * 0.1;
+      st.ca = Math.cos(yaw); st.sa = Math.sin(yaw); st.cb = Math.cos(pitch); st.sb = Math.sin(pitch);
+      const cw = g.cw, ch = g.ch;
+      st.dust.forEach((p) => { const q = project(st, p); g.dot(q.x, q.y, 0.06 + 0.2 * near(q.z)); });
+      st.nodes.forEach((n) => n.dend.forEach(([a, b]) => {
+        const pa = project(st, a), pb = project(st, b), z = (pa.z + pb.z) / 2;
+        seg(g, pa, pb, n.glow > 0.4 && near(z) > 0.3 ? 1 : 0, priOf(z));
+      }));
+      st.edges.forEach((e) => {
+        const scr = e.pts.map((p) => project(st, p));
+        for (let k = 1; k < scr.length; k++) { const z = (scr[k].z + scr[k - 1].z) / 2; seg(g, scr[k - 1], scr[k], layerOf(z), priOf(z)); }
+        const q = project(st, e.term);
+        g.put(q.x, q.y, 'o', e.flash > 0.3 ? 2 : layerOf(q.z), priOf(q.z) + 1);
+        if (e.flash > 0) g.glow(q.x, q.y, cw * 2.5, 0.4 * e.flash);
+      });
+      // cell bodies: lit spheres, the character picked by how much light each point faces
+      st.nodes.forEach((n) => {
+        const c = project(st, n.p), R = st.rs * st.S * c.k, nf = near(c.z), pri = priOf(c.z) + 2;
+        const nx = Math.ceil(R / cw), ny = Math.ceil(R / ch);
+        for (let gy = -ny; gy <= ny; gy++) for (let gx = -nx; gx <= nx; gx++) {
+          const ux = gx * cw / R, uy = gy * ch / R, d2 = ux * ux + uy * uy; if (d2 > 1) continue;
+          const uz = Math.sqrt(1 - d2), lam = Math.max(0, ux * LIGHT[0] + uy * LIGHT[1] + uz * LIGHT[2]);
+          let v = (0.15 + 0.85 * lam) * (0.55 + 0.45 * nf); v = Math.min(1, v + n.glow * 0.5);
+          g.put(c.x + gx * cw, c.y + gy * ch, RAMP[1 + Math.round(v * (RAMP.length - 2))], n.glow > 0.35 ? 2 : nf > 0.45 ? 1 : 0, pri);
+        }
+        if (n.glow > 0.05) g.arc(c.x, c.y, R * (1.4 + (1 - n.glow) * 2), 0, TAU, 0, 1, '.', 2);
+      });
+      st.ves.forEach((v) => {
+        if (v.age < 0) return; const f = ease(v.age / v.life);
+        const q = project(st, v3.add(v.a, v3.mul(v3.sub(v.b, v.a), f)));
+        g.put(q.x, q.y, f < 0.6 ? 'o' : '.', 2, 40);
+      });
+      st.spikes.forEach((sp) => {
+        const h = project(st, along(sp.e, sp.s));
+        g.put(h.x, h.y, '@', 2, 50); g.glow(h.x, h.y, cw * 3, 0.5);
+        for (let k = 1; k <= 4; k++) {
+          if (sp.s - k * 0.035 <= 0) break;
+          const q = project(st, along(sp.e, sp.s - k * 0.035)); g.put(q.x, q.y, k <= 2 ? '*' : '+', k <= 2 ? 2 : 1, 45);
+        }
+      });
     },
   };
 }
@@ -456,7 +592,8 @@ const PIECES = {
     sources: [0, 2], somaR: 0.12, dendrites: 5, dlen: 1.25, bend: 0.14, aspect: 4.6,
   }),
   axon,
-  cleft,
+  synapses,
+  brain3d,
   arbor,
 };
 
