@@ -8,6 +8,7 @@ import projects, { portfolioUrl } from '../../data/projects';
 import { INTRO_URL, DEFAULT_INTRO } from '../../data/intro';
 import usePortfolioDescription from '../../hooks/usePortfolioDescription';
 import { logCardClick } from '../../lib/cardClick';
+import SynapseArt from '../SynapseArt/SynapseArt';
 import './Home.css';
 
 // The home page. It follows the portfolio pages' look (public/portfolio/portfolio.css): black
@@ -113,7 +114,7 @@ const MainPage = () => {
 
       <main>
         <section className="hm-hero">
-          <div className="hm-hero-art" aria-hidden="true" />
+          <div className="hm-hero-art"><SynapseArt piece="network" /></div>
           <div className="hm-hero-text">
             <p className="hm-eyebrow">ML &amp; full-stack engineer · Apple · MS Computer Science, UMBC</p>
             <Typed as="h1" text="David Ledbetter" speed={70} onDone={() => setNameDone(true)} />
@@ -126,6 +127,7 @@ const MainPage = () => {
         </section>
 
         <section className="hm-sec" id="portfolio">
+          <SynapseArt className="hm-opener" piece="axon" />
           <header className="hm-sec-head">
             <p className="hm-eyebrow">Projects &amp; research</p>
             <h2>Selected work</h2>
@@ -136,6 +138,7 @@ const MainPage = () => {
         </section>
 
         <section className="hm-sec" id="publications">
+          <SynapseArt className="hm-opener" piece="cleft" />
           <header className="hm-sec-head">
             <p className="hm-eyebrow">Papers &amp; talks</p>
             <h2>Publications &amp; presentations</h2>
@@ -146,6 +149,7 @@ const MainPage = () => {
         </section>
 
         <section className="hm-sec" id="about">
+          <SynapseArt className="hm-opener" piece="arbor" />
           <header className="hm-sec-head">
             <p className="hm-eyebrow">Background</p>
             <h2>About</h2>
@@ -154,6 +158,7 @@ const MainPage = () => {
         </section>
 
         <section className="hm-sec" id="contact">
+          <SynapseArt className="hm-opener" piece="pair" />
           <header className="hm-sec-head">
             <p className="hm-eyebrow">Contact</p>
             <h2>Get in touch</h2>

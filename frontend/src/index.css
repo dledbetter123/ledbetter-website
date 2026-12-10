@@ -7,7 +7,8 @@ body, html {
   font-family: 'Courier New', monospace; /* Example font */
   background-color: black; /* Background color */
   color: white; /* Text color */
-  overflow-x: clip; /* the home hero art bleeds past the right edge on phones; never let the page pan sideways */
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; /* keep iOS from enlarging the ASCII art */ /* the home hero art bleeds past the right edge on phones; never let the page pan sideways */
 }
 
 .navbar {

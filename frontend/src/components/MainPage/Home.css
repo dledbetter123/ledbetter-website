@@ -89,14 +89,24 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 /* ---- hero ---- */
 .home .hm-hero { position: relative; padding-top: clamp(48px, 8vw, 104px); padding-bottom: clamp(24px, 4vw, 48px); }
 .hm-hero-art {
-  position: absolute; right: calc(var(--pad) * -0.5); top: 50%; width: min(58%, 720px); aspect-ratio: 3 / 2;
-  transform: translateY(-50%);
-  background: url('./hero-brain.webp') center / cover no-repeat;
-  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-  opacity: 0.5; pointer-events: none;
+  /* live ASCII synapses (components/SynapseArt), fading out under the text on the left */
+  position: absolute; top: 0; bottom: 0; right: calc(var(--pad) * -1); width: 60%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32%);
+  mask-image: linear-gradient(to right, transparent 0, #000 32%);
+  pointer-events: none;
 }
-.hm-hero-text { position: relative; max-width: 700px; }
+.hm-hero-text { position: relative; max-width: 700px; text-shadow: 0 0 12px #000, 0 0 4px #000; }
+.home .hm-hero { min-height: clamp(460px, 44vw, 600px); }
+
+/* ---- ASCII art (components/SynapseArt): three layers, dim green, green, bright green ---- */
+.hm-ascii { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.hm-ascii pre {
+  position: absolute; left: 0; top: 0; margin: 0; font: 400 10px/11px var(--f-mono); letter-spacing: 0; white-space: pre;
+  color: var(--accent); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; text-shadow: none;
+}
+.hm-ascii pre.soft { color: #1d6b2e; }
+.hm-ascii pre.bold { color: var(--accent-bright); font-weight: 700; text-shadow: 0 0 6px rgba(0, 255, 65, 0.6); }
+.hm-opener { position: relative; inset: auto; display: block; height: clamp(140px, 16vw, 200px); margin: 0 calc(var(--pad) * -0.4) 18px; }
 .hm-hero h1 { font-size: clamp(38px, 7vw, 84px); line-height: 1; text-transform: uppercase; margin-top: 18px; color: var(--accent-bright); }
 .hm-lead { font-size: clamp(15px, 1.5vw, 17px); line-height: 1.7; color: #d6d6d6; margin-top: 26px !important; max-width: 640px; }
 .hm-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
@@ -182,7 +192,9 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   .hm-brand { font-size: 13.5px; }
   .hm-top nav { gap: 14px; }
   .hm-top nav a { font-size: 10.5px; letter-spacing: 0.06em; }
-  .hm-hero-art { right: -28%; top: 30%; width: 120%; opacity: 0.28; }
+  .home .hm-hero { min-height: 0; padding-top: 12px; }
+  .hm-hero-art { position: relative; top: auto; bottom: auto; right: auto; width: auto; height: 320px; margin: 0 calc(var(--pad) * -1) 8px; -webkit-mask-image: none; mask-image: none; }
+  .hm-ascii pre { font-size: 9px; line-height: 10px; }
   .hm-work, .hm-pubs, .hm-contact { grid-template-columns: minmax(0, 1fr); }
   .hm-work .hm-entry:nth-child(2) { border-top: 1px solid var(--line); padding-top: 26px; }
   .hm-pub + .hm-pub { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 26px; }
