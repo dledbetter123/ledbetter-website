@@ -105,6 +105,8 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   color: var(--accent); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; text-shadow: none;
 }
 .hm-ascii pre.soft { color: #1d6b2e; }
+.hm-ascii.hm-ascii--drag { pointer-events: auto; cursor: grab; touch-action: pan-y; } /* drag sideways to turn the 3D hero; vertical swipes still scroll */
+.hm-ascii--drag.is-dragging { cursor: grabbing; }
 .hm-ascii pre.bold { color: var(--accent-bright); font-weight: 700; text-shadow: 0 0 6px rgba(0, 255, 65, 0.6); }
 .hm-opener { position: relative; inset: auto; display: block; height: clamp(140px, 16vw, 200px); margin: 0 calc(var(--pad) * -0.4) 18px; }
 .hm-hero h1 { font-size: clamp(38px, 7vw, 84px); line-height: 1; text-transform: uppercase; margin-top: 18px; color: var(--accent-bright); }

@@ -433,6 +433,26 @@ function brain3d() {
     if (T >= st.nextSeed) { fire(st, st.nodes[Math.floor(st.r() * st.nodes.length)]); st.nextSeed = T + 0.45 + st.r() * 0.8; }
   }
   return {
+    interact(host, st, repaint) {
+      host.classList.add('hm-ascii--drag');
+      let id = null, lx = 0, ly = 0, lt = 0;
+      host.addEventListener('pointerdown', (e) => {
+        id = e.pointerId; lx = e.clientX; ly = e.clientY; lt = performance.now();
+        st.dragging = true; st.vy = 0; host.classList.add('is-dragging');
+        try { host.setPointerCapture(id); } catch (err) { /* capture is optional */ }
+      });
+      host.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        const now = performance.now(), dx = e.clientX - lx, dy = e.clientY - ly, secs = Math.max(8, now - lt) / 1000;
+        lx = e.clientX; ly = e.clientY; lt = now;
+        st.yaw = (st.yaw || 0) + dx * 0.009;
+        st.pitch = clamp((st.pitch === undefined ? 0.3 : st.pitch) - dy * 0.009, -1.2, 1.2);
+        st.vy = clamp(dx * 0.009 / secs, -6, 6);
+        repaint();
+      });
+      const end = (e) => { if (e.pointerId !== id) return; id = null; st.dragging = false; host.classList.remove('is-dragging'); };
+      host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
+    },
     init(st, g) {
       const W = g.W, H = g.H, narrow = W < 560, r = rng(19), N = narrow ? 9 : 12;
       st.S = Math.min(W * 0.42, H * 0.44); st.cx = W / 2; st.cy = H / 2; st.rs = 0.105; st.p = 0.5; st.r = rng(61);
@@ -472,8 +492,10 @@ function brain3d() {
     draw(g, st, t, dt) {
       if (!st.warm) { for (let k = 0; k < 150; k++) step(st, 1 / 30); st.warm = true; }
       if (dt > 0) step(st, dt);
-      const yaw = t * 0.22, pitch = 0.3 + Math.sin(t * 0.13) * 0.1;
-      st.ca = Math.cos(yaw); st.sa = Math.sin(yaw); st.cb = Math.cos(pitch); st.sb = Math.sin(pitch);
+      // it turns on its own; a drag turns it by hand and a flick keeps it spinning for a moment
+      if (st.yaw === undefined) { st.yaw = 0; st.pitch = 0.3; st.vy = 0; }
+      if (!st.dragging && dt > 0) { st.yaw += (0.22 + st.vy) * dt; st.vy *= Math.exp(-dt * 1.5); }
+      st.ca = Math.cos(st.yaw); st.sa = Math.sin(st.yaw); st.cb = Math.cos(st.pitch); st.sb = Math.sin(st.pitch);
       const cw = g.cw, ch = g.ch;
       st.dust.forEach((p) => { const q = project(st, p); g.dot(q.x, q.y, 0.06 + 0.2 * near(q.z)); });
       st.nodes.forEach((n) => n.dend.forEach(([a, b]) => {
@@ -611,6 +633,8 @@ export function mountArt(host, name) {
     if (on) raf = requestAnimationFrame(frame);
   };
   fit(); paint(reduce ? 30 : 0, 0);
+  // pieces that can be handled (brain3d is dragged to turn it); repaint by hand when the loop is not running
+  if (piece.interact) piece.interact(host, st, () => { if (!on) paint(reduce ? 30 : last, 0); });
   const onResize = () => {
     clearTimeout(rz);
     rz = setTimeout(() => {
