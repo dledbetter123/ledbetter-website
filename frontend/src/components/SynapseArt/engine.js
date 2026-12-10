@@ -53,16 +53,6 @@ Grid.prototype.put = function (x, y, ch, layer, pri) {
   const i = this.idx(x, y); if (i < 0 || pri < this.op[i]) return;
   this.o[i] = ch; this.ol[i] = layer; this.op[i] = pri;
 };
-/* a name with a blank margin around it, so it reads above the tissue */
-Grid.prototype.label = function (x, y, s, layer, pri) {
-  for (let dy = -1; dy <= 1; dy++) for (let k = -1; k <= s.length; k++) {
-    const ch = dy === 0 && k >= 0 && k < s.length ? s[k] : ' ';
-    if (ch === ' ') {
-      const i = this.idx(x + k * this.cw, y + dy * this.ch);
-      if (i >= 0 && this.op[i] < pri) { this.o[i] = ' '; this.ol[i] = 0; this.op[i] = pri - 1 || 1; }
-    } else this.put(x + k * this.cw, y, ch, layer, pri);
-  }
-};
 function slopeChar(dx, dy) {
   const ax = Math.abs(dx), ay = Math.abs(dy) * 1.6;
   if (ay < ax * 0.42) return '-'; if (ax < ay * 0.42) return '|';
@@ -161,9 +151,6 @@ function dust(r, W, H, per) {
   return out;
 }
 function drawDust(g, D, t) { D.forEach((p) => g.dot(p.x + Math.sin(t * p.sp + p.ph) * 6, p.y + Math.cos(t * p.sp * 0.8 + p.ph) * 4, p.a)); }
-function placeLabel(g, x, y, s) {
-  return { x: clamp(x, g.cw, g.W - (s.length + 1) * g.cw), y: clamp(y, g.ch * 1.2, g.H - g.ch * 1.2), s };
-}
 function soma(g, n, R) {
   g.arc(n.x, n.y, R, 0, TAU, 1, 5);
   const nx = Math.ceil(R / g.cw), ny = Math.ceil(R / g.ch);
@@ -245,16 +232,6 @@ function network(cfg) {
         return { a, b, P, term, post, tx, ty, flash: 0, ranvier };
       });
       st.sources = spec.sources || st.nodes.map((n) => n.i);
-      st.labels = (spec.labels || []).map((L) => {
-        if (L.node !== undefined) { const n = st.nodes[L.node]; return placeLabel(g, n.x + R * 1.5, n.y - R * 1.3, L.t); }
-        if (L.term !== undefined) { const e = st.edges[L.term]; return placeLabel(g, e.term.x - L.t.length * cw / 2, e.term.y - ch * 2, L.t); }
-        if (L.edge !== undefined) {
-          const e = st.edges[L.edge], q = at(e.P, e.P.total * (L.at || 0.5)), d = Math.hypot(q.dx, q.dy) || 1;
-          return placeLabel(g, q.x - q.dy / d * ch * 1.6 - L.t.length * cw / 2, q.y + q.dx / d * ch * 1.6, L.t);
-        }
-        const n = st.nodes[L.dend], tips = n.segs.filter((s) => !s.kids.length), tip = at(tips[0].P, tips[0].P.total);
-        return placeLabel(g, tip.x - L.t.length * cw / 2, tip.y + ch * 1.5, L.t);
-      });
       st.dust = dust(r, W, H, 900);
       st.time = 0; st.spikes = []; st.ves = []; st.pend = []; st.nextSeed = 0.2; st.warm = false;
     },
@@ -280,7 +257,6 @@ function network(cfg) {
       });
       st.nodes.forEach((n) => soma(g, n, st.R));
       st.spikes.forEach((sp) => spike(g, sp.e.P, sp.s));
-      st.labels.forEach((L) => g.label(L.x, L.y, L.s, 1, 9));
     },
   };
 }
@@ -306,9 +282,6 @@ function axon() {
       st.dend = []; grow(r, xd, 0, Math.PI / 2, H, 0, 0, st.dend, null);
       st.dendMarks = marks(r, st.dend, cw);
       st.dust = dust(r, W, H, 1100);
-      st.labels = narrow
-        ? [placeLabel(g, W * 0.36, y0 - amp - g.ch * 1.6, 'MYELIN')]
-        : [placeLabel(g, W * 0.12, y0 + amp + g.ch * 1.2, 'AXON'), placeLabel(g, W * 0.38, y0 - amp - g.ch * 1.6, 'MYELIN'), placeLabel(g, W * 0.6, y0 + amp + g.ch * 1.6, 'NODE OF RANVIER')];
       st.spikes = []; st.next = 0.3; st.time = 0; st.r = rng(5);
     },
     draw(g, st, t, dt) {
@@ -339,7 +312,6 @@ function axon() {
         const q = at(st.P, st.nodes[k]); g.put(q.x, q.y, '@', 2, 8); g.glow(q.x, q.y, g.cw * 3.2, 0.55);
         if (k > 0) { const p = at(st.P, st.nodes[k - 1]); g.put(p.x, p.y, '*', 2, 7); }
       });
-      st.labels.forEach((L) => g.label(L.x, L.y, L.s, 1, 9));
     },
   };
 }
@@ -362,8 +334,6 @@ function cleft() {
       st.receptors = []; for (let k = -2; k <= 2; k++) st.receptors.push({ y: st.mid + k * ch * 1.6, hot: 0 });
       st.tx = []; st.epsp = []; st.time = 0; st.next = 0.4; st.r = rng(9); st.spike = null; st.fuse = null;
       st.dust = dust(r, W, H, 1300);
-      st.labels = [placeLabel(g, cx - 7 * cw, ch * 1.1, 'SYNAPTIC CLEFT'), placeLabel(g, st.mx + cw * 4, st.mid + st.Rd * 0.55, 'RECEPTORS')];
-      if (!narrow) st.labels.push(placeLabel(g, st.dome.x - st.Rd * 2.6, st.mid + st.Rd * 0.75, 'VESICLES'));
     },
     draw(g, st, t, dt) {
       const cw = g.cw, ch = g.ch, W = g.W;
@@ -406,7 +376,6 @@ function cleft() {
       for (let x = st.mx + cw; x <= W + cw; x += cw * 0.6) { g.put(x, st.mid - Rd * 1.05, '-', 0, 2); g.put(x, st.mid + Rd * 1.05, '-', 0, 2); }
       st.epsp.forEach((E) => { for (let y = st.mid - Rd * 0.85; y <= st.mid + Rd * 0.85; y += ch) { g.put(E.x, y, ')', 2, 6); g.put(E.x - cw, y, ')', 1, 5); } });
       st.tx.forEach((p) => g.put(p.x, p.y, '.', 2, 7));
-      st.labels.forEach((L) => g.label(L.x, L.y, L.s, 1, 9));
     },
   };
 }
@@ -431,7 +400,6 @@ function arbor() {
       st.axon = bez({ x: st.n.x + st.R * 1.1, y: st.n.y }, { x: (st.n.x + W) / 2, y: st.n.y - H * 0.2 }, { x: W + cw * 2, y: st.n.y + H * 0.1 }, 30);
       st.sig = []; st.out = []; st.next = 0.2; st.time = 0; st.r = rng(3);
       st.dust = dust(r, W, H, 1100);
-      st.labels = [placeLabel(g, st.n.x - L * 1.1, g.ch * 1.2, 'DENDRITES'), placeLabel(g, st.n.x - 2 * cw, st.n.y - st.R - g.ch * 1.4, 'SOMA')];
     },
     draw(g, st, t, dt) {
       st.time += dt;
@@ -465,7 +433,6 @@ function arbor() {
         }
       });
       st.out.forEach((s) => spike(g, st.axon, s));
-      st.labels.forEach((L) => g.label(L.x, L.y, L.s, 1, 9));
     },
   };
 }
@@ -476,12 +443,10 @@ const PIECES = {
     nodes: [[0.14, 0.3], [0.5, 0.17], [0.85, 0.34], [0.3, 0.76], [0.7, 0.8]],
     edges: [[0, 1], [1, 2], [2, 4], [4, 3], [3, 0], [1, 3], [0, 4]],
     sources: [0, 1],
-    labels: [{ t: 'SOMA', node: 1 }, { t: 'AXON', edge: 0, at: 0.45 }, { t: 'SYNAPSE', term: 1 }, { t: 'DENDRITE', dend: 3 }],
     narrow: {
       nodes: [[0.2, 0.2], [0.8, 0.22], [0.5, 0.52], [0.2, 0.83], [0.8, 0.8]],
       edges: [[0, 2], [1, 2], [2, 3], [2, 4], [3, 0], [4, 1]],
       sources: [0, 1], somaR: 0.06, dlen: 0.9,
-      labels: [{ t: 'SOMA', node: 2 }, { t: 'SYNAPSE', term: 0 }, { t: 'AXON', edge: 2, at: 0.5 }],
     },
   }),
   pair: () => network({
@@ -489,7 +454,6 @@ const PIECES = {
     nodes: [[0.12, 0.5], [0.5, 0.42], [0.88, 0.55]],
     edges: [[0, 1], [1, 2], [2, 1]],
     sources: [0, 2], somaR: 0.12, dendrites: 5, dlen: 1.25, bend: 0.14, aspect: 4.6,
-    labels: [{ t: 'SYNAPSE', term: 0 }],
   }),
   axon,
   cleft,
