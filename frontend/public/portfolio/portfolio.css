@@ -26,8 +26,9 @@
      from ink, corticalml's slate and amber family, orange and greys. Every one is at least 4.5:1 on
      white, and each pair is at least 10 CIEDE2000 apart, so categories stay separable. */
   --copper: #C2410C;    /* the page accent, orange: eyebrows, tags, default diagram lines (5.2:1) */
-  --lm: #111111;        /* LedbetterLM buttons: black fill, white type */
-  --lm-hover: #333333;
+  --lm: #FFEDD5;        /* LedbetterLM buttons: faint orange fill, deep orange type */
+  --lm-hover: #FED7AA;
+  --lm-ink: #9A3412;
   --link: #111111;      /* links are ink; the underline carries the state */
   --blue: #33506B;      /* slate */
   --green: #111111;     /* ink: matches, OK, highlighted values */
@@ -58,8 +59,8 @@ img, svg { max-width: 100%; }
 .btn { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
        color: var(--ink); border: 1px solid var(--dim); padding: 9px 14px; display: inline-flex; align-items: center; gap: 8px; }
 .btn:hover { border-color: var(--ink); }
-.btn.primary:hover { color: #FFFFFF; }
-.btn.primary { color: #FFFFFF; background: var(--lm); border-color: var(--lm); font-weight: 600; }
+.btn.primary:hover { color: var(--lm-ink); }
+.btn.primary { color: var(--lm-ink); background: var(--lm); border-color: var(--lm); font-weight: 600; }
 .btn.primary:hover { background: var(--lm-hover); border-color: var(--lm-hover); }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
@@ -141,20 +142,20 @@ body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
   font-family: var(--f-mono); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
-  color: #FFFFFF; background: var(--lm); padding: 14px 22px;
-  box-shadow: 0 1px 2px rgba(17, 17, 17, .12), 0 8px 24px rgba(17, 17, 17, .16);
+  color: var(--lm-ink); background: var(--lm); padding: 14px 22px;
+  box-shadow: 0 1px 2px rgba(154, 52, 18, .10), 0 8px 24px rgba(194, 65, 12, .14);
   transition: background-color .2s ease, box-shadow .2s ease;
 }
 /* Desktop: a twentieth of the screen above the bottom edge; phones keep it at the edge. */
 @media (min-width: 601px) { .ask-fab { bottom: calc(16px + 5vh + env(safe-area-inset-bottom, 0px)); } }
-/* A plain black button. Idle: two faint white waveforms scroll behind the label, like a voice on a
-   quiet channel, and an orange dot pulses a grey ring. Hover turns the fill to #333, lifts the
+/* A faint orange button. Idle: two faint orange waveforms scroll behind the label, like a voice on a
+   quiet channel, and an orange dot pulses an orange ring. Hover deepens the fill to #FED7AA, lifts the
    shadow, and turns the waves up. */
 .ask-fab::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23C2410C' stroke-opacity='0.14' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23C2410C' stroke-opacity='0.08' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   background-size: 40px 60%, 24px 40%;
   background-repeat: repeat-x, repeat-x;
   background-position: 0 50%, 0 50%;
@@ -177,24 +178,24 @@ body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   100% { background-size: 40px 55%, 24px 38%; }
 }
 @keyframes askIdleRings {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
-  49%  { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
-  50%  { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.25); }
-  100% { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.35); }
+  49%  { box-shadow: 0 0 0 5px rgba(194, 65, 12, 0); }
+  50%  { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.25); }
+  100% { box-shadow: 0 0 0 9px rgba(194, 65, 12, 0); }
 }
 
-/* Hover: #333 fill, a deeper shadow, and the waves louder and faster. */
+/* Hover: #FED7AA fill, a deeper shadow, and the waves louder and faster. */
 .ask-fab:hover,
 .ask-fab:focus-visible {
   background: var(--lm-hover);
-  box-shadow: 0 2px 4px rgba(17, 17, 17, .14), 0 12px 32px rgba(17, 17, 17, .22);
+  box-shadow: 0 2px 4px rgba(154, 52, 18, .12), 0 12px 32px rgba(194, 65, 12, .2);
 }
 .ask-fab:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .ask-fab:hover::after,
 .ask-fab:focus-visible::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23ffffff' stroke-opacity='0.3' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23C2410C' stroke-opacity='0.3' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23C2410C' stroke-opacity='0.18' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   background-size: 40px 70%, 24px 45%;
   background-repeat: repeat-x, repeat-x;
   background-position: 0 50%, 0 50%;
@@ -219,10 +220,10 @@ body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   100% { background-size: 40px 70%, 24px 45%; }
 }
 @keyframes askRings {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55), 0 0 0 0 rgba(255, 255, 255, 0.3); }
-  49%  { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0), 0 0 0 10px rgba(255, 255, 255, 0); }
-  50%  { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55), 0 0 0 0 rgba(255, 255, 255, 0.3); }
-  100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0), 0 0 0 14px rgba(255, 255, 255, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55), 0 0 0 0 rgba(194, 65, 12, 0.3); }
+  49%  { box-shadow: 0 0 0 6px rgba(194, 65, 12, 0), 0 0 0 10px rgba(194, 65, 12, 0); }
+  50%  { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55), 0 0 0 0 rgba(194, 65, 12, 0.3); }
+  100% { box-shadow: 0 0 0 8px rgba(194, 65, 12, 0), 0 0 0 14px rgba(194, 65, 12, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-fab::after, .ask-fab::before, .ask-fab:hover::after, .ask-fab:hover::before,

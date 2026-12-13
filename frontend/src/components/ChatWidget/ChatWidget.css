@@ -21,8 +21,8 @@
   pointer-events: none;
 }
 
-/* The "Ask LedbetterLM" button, the same design as the portfolio pages' .ask-fab: black mono
-   caps and a pulsing dot over emerging glass, a frosted grey layer densest at the center and
+/* The "Ask LedbetterLM" button, the same design as the portfolio pages' .ask-fab: deep orange mono
+   caps and a pulsing dot over emerging glass, a frosted faint-orange layer densest at the center and
    masked to nothing at the edges, so the button rises out of the page with no border or hard edge.
    JetBrains Mono is declared in public/index.html from the portfolio's font file. */
 .chatToggle {
@@ -53,7 +53,7 @@
   inset: -12px -34px;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.052) 0%, rgba(0, 0, 0, 0.021) 55%, rgba(0, 0, 0, 0.0) 80%);
+  background: radial-gradient(ellipse at center, rgba(234, 88, 12, 0.135) 0%, rgba(234, 88, 12, 0.055) 55%, rgba(234, 88, 12, 0.0) 80%);
   -webkit-backdrop-filter: blur(3px) saturate(1.4) brightness(1.08);
   backdrop-filter: blur(3px) saturate(1.4) brightness(1.08);
   -webkit-mask-image: radial-gradient(ellipse at center, #000 52%, transparent 80%);
@@ -68,20 +68,20 @@
   animation: chatTogglePulse 1.6s ease-in-out infinite;
 }
 .chatToggle:hover::after {
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.091) 0%, rgba(0, 0, 0, 0.038) 55%, rgba(0, 0, 0, 0.0) 80%);
+  background: radial-gradient(ellipse at center, rgba(234, 88, 12, 0.237) 0%, rgba(234, 88, 12, 0.099) 55%, rgba(234, 88, 12, 0.0) 80%);
 }
 
-/* Idle: the waveforms talk, muted. The label and the glass hold still in dark grey; only the
+/* Idle: the waveforms talk, muted. The label and the glass hold still in deep orange; only the
    two waves scroll and change height, like a voice on a quiet channel. Hover (below) darkens the
-   button to black, eases the glass up 8% and holds it there, and turns the waves up. */
+   label, eases the glass up 8% and holds it there, and turns the waves up. */
 .chatToggle:not(.open) {
-  color: #333333;
+  color: #9A3412;
 }
 .chatToggle:not(.open)::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23111111' stroke-opacity='0.3' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23111111' stroke-opacity='0.18' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.064) 0%, rgba(0, 0, 0, 0.024) 55%, rgba(0, 0, 0, 0.0) 80%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23C2410C' stroke-opacity='0.3' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23C2410C' stroke-opacity='0.18' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgba(234, 88, 12, 0.166) 0%, rgba(234, 88, 12, 0.062) 55%, rgba(234, 88, 12, 0.0) 80%);
   background-size: 40px 60%, 24px 40%, 100% 100%;
   background-repeat: repeat-x, repeat-x, no-repeat;
   background-position: 0 50%, 0 50%, 0 0;
@@ -104,24 +104,24 @@
   100% { background-size: 40px 55%, 24px 38%, 100% 100%; }
 }
 @keyframes chatToggleIdleRings {
-  0%   { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.14); }
-  49%  { box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.0); }
-  50%  { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.1); }
-  100% { box-shadow: 0 0 0 9px rgba(0, 0, 0, 0.0); }
+  0%   { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.364); }
+  49%  { box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.0); }
+  50%  { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.26); }
+  100% { box-shadow: 0 0 0 9px rgba(234, 88, 12, 0.0); }
 }
 
-/* Hover: black, the glass eased up 8%, and the waves louder and faster. */
+/* Hover: a darker orange label, the glass eased up 8%, and the waves louder and faster. */
 .chatToggle:not(.open):hover,
 .chatToggle:not(.open):focus-visible {
-  color: #000000;
+  color: #7C2D12;
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
 }
 .chatToggle:not(.open):hover::after,
 .chatToggle:not(.open):focus-visible::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23000000' stroke-opacity='0.6' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23000000' stroke-opacity='0.35' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.045) 55%, rgba(0, 0, 0, 0.0) 80%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%239A3412' stroke-opacity='0.6' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%239A3412' stroke-opacity='0.35' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgba(234, 88, 12, 0.312) 0%, rgba(234, 88, 12, 0.117) 55%, rgba(234, 88, 12, 0.0) 80%);
   background-size: 40px 70%, 24px 45%, 100% 100%;
   background-repeat: repeat-x, repeat-x, no-repeat;
   background-position: 0 50%, 0 50%, 0 0;
@@ -147,10 +147,10 @@
   100% { background-size: 40px 70%, 24px 45%, 100% 100%; }
 }
 @keyframes chatToggleRings {
-  0%   { box-shadow: 0 0 8px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(0, 0, 0, 0.24), 0 0 0 0 rgba(0, 0, 0, 0.15); }
-  49%  { box-shadow: 0 0 10px rgba(0, 0, 0, 0.25), 0 0 0 7px rgba(0, 0, 0, 0.0), 0 0 0 12px rgba(0, 0, 0, 0.0); }
-  50%  { box-shadow: 0 0 8px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(0, 0, 0, 0.27), 0 0 0 0 rgba(0, 0, 0, 0.18); }
-  100% { box-shadow: 0 0 12px rgba(0, 0, 0, 0.25), 0 0 0 13px rgba(0, 0, 0, 0.0), 0 0 0 24px rgba(0, 0, 0, 0.0); }
+  0%   { box-shadow: 0 0 8px rgba(234, 88, 12, 0.25), 0 0 0 0 rgba(234, 88, 12, 0.24), 0 0 0 0 rgba(234, 88, 12, 0.15); }
+  49%  { box-shadow: 0 0 10px rgba(234, 88, 12, 0.25), 0 0 0 7px rgba(234, 88, 12, 0.0), 0 0 0 12px rgba(234, 88, 12, 0.0); }
+  50%  { box-shadow: 0 0 8px rgba(234, 88, 12, 0.25), 0 0 0 0 rgba(234, 88, 12, 0.27), 0 0 0 0 rgba(234, 88, 12, 0.18); }
+  100% { box-shadow: 0 0 12px rgba(234, 88, 12, 0.25), 0 0 0 13px rgba(234, 88, 12, 0.0), 0 0 0 24px rgba(234, 88, 12, 0.0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .chatToggle:not(.open)::after, .chatToggle:not(.open)::before, .chatToggle:not(.open):hover::after, .chatToggle:not(.open):hover::before,
