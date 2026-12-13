@@ -9,6 +9,7 @@ const RAMP = ' .:-=+*#%@';
 const SPLIT = 4; // ramp index below SPLIT renders dim
 const RATE = 1;
 const TRAVEL = 2; // how fast signals cross the art: 2 = twice the original speed (David, 2026-12-13)
+const BRAIN_TRAVEL = 6; // the hero brain's spikes: 6x the original, very fast (David, 2026-12-13)
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const ease = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -426,7 +427,7 @@ function brain3d() {
       st.pend.splice(i, 1); const n = st.nodes[q.n]; n.v += 1; n.glow = Math.max(n.glow, 0.3); if (n.v >= 0.95) fire(st, n);
     }
     for (let i = st.spikes.length - 1; i >= 0; i--) {
-      const sp = st.spikes[i]; sp.s += sp.v * TRAVEL * dt;
+      const sp = st.spikes[i]; sp.s += sp.v * BRAIN_TRAVEL * dt;
       if (sp.s < sp.e.total) continue;
       st.spikes.splice(i, 1); const e = sp.e; e.flash = 1;
       for (let k = 0; k < 5; k++) st.ves.push({ a: e.term, b: v3.add(e.post, v3.mul(randDir(st.r), st.rs * 0.6)), age: -k * 0.03, life: 0.35 + st.r() * 0.2 });
