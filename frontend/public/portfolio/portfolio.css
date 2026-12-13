@@ -137,28 +137,37 @@ footer a:hover { color: var(--ink); }
 /* LedbetterLM calls to action: a floating button that stays in reach (like the one on the
    homepage) and a closing section. Both open the project's chat at /projects/<slug>. */
 body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+/* The floating Ask LedbetterLM button: the same emerging glass as the homepage's (.chatToggle in
+   src/components/ChatWidget/ChatWidget.css), so the swap is seamless when the chat loads over the
+   page. Deep orange mono caps and a pulsing dot over a frosted faint-orange layer, densest at the
+   center and masked to nothing at the edges, with no border or hard edge. Idle: two waveforms
+   scroll behind the label like a voice on a quiet channel. Hover darkens the label, eases the
+   glass up 8% and turns the waves up. */
 .ask-fab {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 10; isolation: isolate; overflow: hidden;
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 10; isolation: isolate;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
   font-family: var(--f-mono); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
-  color: var(--lm-ink); background: var(--lm); padding: 14px 22px;
-  box-shadow: 0 1px 2px rgba(154, 52, 18, .10), 0 8px 24px rgba(194, 65, 12, .14);
-  transition: background-color .2s ease, box-shadow .2s ease;
+  color: var(--lm-ink); background: none; padding: 20px 24px;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.7);
+  transition: color .2s;
 }
 /* Desktop: a twentieth of the screen above the bottom edge; phones keep it at the edge. */
 @media (min-width: 601px) { .ask-fab { bottom: calc(16px + 5vh + env(safe-area-inset-bottom, 0px)); } }
-/* A faint orange button. Idle: two faint orange waveforms scroll behind the label, like a voice on a
-   quiet channel, and an orange dot pulses an orange ring. Hover deepens the fill to #FED7AA, lifts the
-   shadow, and turns the waves up. */
 .ask-fab::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: absolute; inset: -12px -34px; z-index: -1; pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23C2410C' stroke-opacity='0.14' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23C2410C' stroke-opacity='0.08' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 40px 60%, 24px 40%;
-  background-repeat: repeat-x, repeat-x;
-  background-position: 0 50%, 0 50%;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23C2410C' stroke-opacity='0.3' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23C2410C' stroke-opacity='0.18' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgba(234, 88, 12, 0.166) 0%, rgba(234, 88, 12, 0.062) 55%, rgba(234, 88, 12, 0.0) 80%);
+  background-size: 40px 60%, 24px 40%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 50%, 0 50%, 0 0;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4) brightness(1.08);
+  backdrop-filter: blur(3px) saturate(1.4) brightness(1.08);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 52%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, #000 52%, transparent 80%);
+  transition: transform 0.25s ease-out;
   animation: askCarrier 1s linear infinite, askIdleAmp 1.4s linear infinite;
 }
 .ask-fab::before {
@@ -166,39 +175,36 @@ body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   animation: askIdleRings 1.2s ease-out infinite;
 }
 @keyframes askIdleAmp {
-  0% { background-size: 40px 55%, 24px 38%; }
-  11% { background-size: 40px 72%, 24px 30%; }
-  23% { background-size: 40px 50%, 24px 46%; }
-  34% { background-size: 40px 78%, 24px 34%; }
-  47% { background-size: 40px 58%, 24px 50%; }
-  58% { background-size: 40px 70%, 24px 32%; }
-  69% { background-size: 40px 48%, 24px 44%; }
-  81% { background-size: 40px 66%, 24px 36%; }
-  92% { background-size: 40px 60%, 24px 48%; }
-  100% { background-size: 40px 55%, 24px 38%; }
+  0% { background-size: 40px 55%, 24px 38%, 100% 100%; }
+  11% { background-size: 40px 72%, 24px 30%, 100% 100%; }
+  23% { background-size: 40px 50%, 24px 46%, 100% 100%; }
+  34% { background-size: 40px 78%, 24px 34%, 100% 100%; }
+  47% { background-size: 40px 58%, 24px 50%, 100% 100%; }
+  58% { background-size: 40px 70%, 24px 32%, 100% 100%; }
+  69% { background-size: 40px 48%, 24px 44%, 100% 100%; }
+  81% { background-size: 40px 66%, 24px 36%, 100% 100%; }
+  92% { background-size: 40px 60%, 24px 48%, 100% 100%; }
+  100% { background-size: 40px 55%, 24px 38%, 100% 100%; }
 }
 @keyframes askIdleRings {
-  0%   { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.35); }
-  49%  { box-shadow: 0 0 0 5px rgba(194, 65, 12, 0); }
-  50%  { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.25); }
-  100% { box-shadow: 0 0 0 9px rgba(194, 65, 12, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.364); }
+  49%  { box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.0); }
+  50%  { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.26); }
+  100% { box-shadow: 0 0 0 9px rgba(234, 88, 12, 0.0); }
 }
-
-/* Hover: #FED7AA fill, a deeper shadow, and the waves louder and faster. */
 .ask-fab:hover,
-.ask-fab:focus-visible {
-  background: var(--lm-hover);
-  box-shadow: 0 2px 4px rgba(154, 52, 18, .12), 0 12px 32px rgba(194, 65, 12, .2);
-}
+.ask-fab:focus-visible { color: #7C2D12; text-shadow: 0 0 6px rgba(255, 255, 255, 0.9); }
 .ask-fab:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .ask-fab:hover::after,
 .ask-fab:focus-visible::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23C2410C' stroke-opacity='0.3' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23C2410C' stroke-opacity='0.18' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 40px 70%, 24px 45%;
-  background-repeat: repeat-x, repeat-x;
-  background-position: 0 50%, 0 50%;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%239A3412' stroke-opacity='0.6' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%239A3412' stroke-opacity='0.35' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgba(234, 88, 12, 0.312) 0%, rgba(234, 88, 12, 0.117) 55%, rgba(234, 88, 12, 0.0) 80%);
+  background-size: 40px 70%, 24px 45%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 50%, 0 50%, 0 0;
+  transform: scale(1.08);
   animation: askCarrier 0.7s linear infinite, askAmp 1.1s linear infinite;
 }
 .ask-fab:hover::before,
@@ -206,24 +212,24 @@ body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   opacity: 1;
   animation: askRings 0.8s ease-out infinite;
 }
-@keyframes askCarrier { to { background-position: 40px 50%, -24px 50%; } }
+@keyframes askCarrier { to { background-position: 40px 50%, -24px 50%, 0 0; } }
 @keyframes askAmp {
-  0% { background-size: 40px 70%, 24px 45%; }
-  11% { background-size: 40px 100%, 24px 28%; }
-  23% { background-size: 40px 55%, 24px 62%; }
-  34% { background-size: 40px 95%, 24px 36%; }
-  47% { background-size: 40px 62%, 24px 70%; }
-  58% { background-size: 40px 88%, 24px 30%; }
-  69% { background-size: 40px 50%, 24px 58%; }
-  81% { background-size: 40px 98%, 24px 40%; }
-  92% { background-size: 40px 66%, 24px 66%; }
-  100% { background-size: 40px 70%, 24px 45%; }
+  0% { background-size: 40px 70%, 24px 45%, 100% 100%; }
+  11% { background-size: 40px 100%, 24px 28%, 100% 100%; }
+  23% { background-size: 40px 55%, 24px 62%, 100% 100%; }
+  34% { background-size: 40px 95%, 24px 36%, 100% 100%; }
+  47% { background-size: 40px 62%, 24px 70%, 100% 100%; }
+  58% { background-size: 40px 88%, 24px 30%, 100% 100%; }
+  69% { background-size: 40px 50%, 24px 58%, 100% 100%; }
+  81% { background-size: 40px 98%, 24px 40%, 100% 100%; }
+  92% { background-size: 40px 66%, 24px 66%, 100% 100%; }
+  100% { background-size: 40px 70%, 24px 45%, 100% 100%; }
 }
 @keyframes askRings {
-  0%   { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55), 0 0 0 0 rgba(194, 65, 12, 0.3); }
-  49%  { box-shadow: 0 0 0 6px rgba(194, 65, 12, 0), 0 0 0 10px rgba(194, 65, 12, 0); }
-  50%  { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55), 0 0 0 0 rgba(194, 65, 12, 0.3); }
-  100% { box-shadow: 0 0 0 8px rgba(194, 65, 12, 0), 0 0 0 14px rgba(194, 65, 12, 0); }
+  0%   { box-shadow: 0 0 8px rgba(234, 88, 12, 0.25), 0 0 0 0 rgba(234, 88, 12, 0.24), 0 0 0 0 rgba(234, 88, 12, 0.15); }
+  49%  { box-shadow: 0 0 10px rgba(234, 88, 12, 0.25), 0 0 0 7px rgba(234, 88, 12, 0.0), 0 0 0 12px rgba(234, 88, 12, 0.0); }
+  50%  { box-shadow: 0 0 8px rgba(234, 88, 12, 0.25), 0 0 0 0 rgba(234, 88, 12, 0.27), 0 0 0 0 rgba(234, 88, 12, 0.18); }
+  100% { box-shadow: 0 0 12px rgba(234, 88, 12, 0.25), 0 0 0 13px rgba(234, 88, 12, 0.0), 0 0 0 24px rgba(234, 88, 12, 0.0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-fab::after, .ask-fab::before, .ask-fab:hover::after, .ask-fab:hover::before,

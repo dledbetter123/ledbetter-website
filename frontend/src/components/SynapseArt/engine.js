@@ -1,13 +1,14 @@
-/* Live ASCII art of synapses for the home page: green type on black, no dependencies.
+/* Live ASCII art of synapses for the home page: ink on white with orange bursts, no dependencies.
    The engine is ported from the Messier Labs site's art (corticalml.com, art.js): each piece draws
    into a character grid (density plus explicit characters) rendered as three <pre> layers
-   (dim green, green, bright green), about 30 times a second and only while on screen.
+   (soft grey, ink, orange: what is firing right now; every burst starts orange and fades), about 30 times a second and only while on screen.
    Pieces: brain3d (hero), axon, synapses, arbor, pair (section openers); network drives pair. */
 
 const TAU = Math.PI * 2;
 const RAMP = ' .:-=+*#%@';
 const SPLIT = 4; // ramp index below SPLIT renders dim
 const RATE = 1;
+const TRAVEL = 2; // how fast signals cross the art: 2 = twice the original speed (David, 2026-12-13)
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const ease = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,14 +41,15 @@ Grid.prototype.fit = function () {
   const r = this.host.getBoundingClientRect(); this.W = r.width; this.H = r.height;
   this.cols = Math.max(1, Math.ceil(this.W / this.cw)); this.rows = Math.max(1, Math.ceil(this.H / this.ch));
   const n = this.cols * this.rows;
-  this.d = new Float32Array(n); this.o = new Array(n); this.ol = new Uint8Array(n); this.op = new Uint8Array(n);
+  this.d = new Float32Array(n); this.h = new Uint8Array(n); this.o = new Array(n); this.ol = new Uint8Array(n); this.op = new Uint8Array(n);
 };
-Grid.prototype.clear = function () { this.d.fill(0); this.op.fill(0); };
+Grid.prototype.clear = function () { this.d.fill(0); this.h.fill(0); this.op.fill(0); };
 Grid.prototype.idx = function (x, y) {
   const c = Math.floor(x / this.cw), r = Math.floor(y / this.ch);
   return c < 0 || r < 0 || c >= this.cols || r >= this.rows ? -1 : r * this.cols + c;
 };
-Grid.prototype.dot = function (x, y, a) { const i = this.idx(x, y); if (i >= 0) this.d[i] += a; };
+/* hot density renders in the bright (orange) layer, like an explicit layer-2 character */
+Grid.prototype.dot = function (x, y, a, hot) { const i = this.idx(x, y); if (i >= 0) { this.d[i] += a; if (hot) this.h[i] = 1; } };
 /* an explicit character: layer 2 = bright, 1 = green, 0 = dim; higher priority wins */
 Grid.prototype.put = function (x, y, ch, layer, pri) {
   const i = this.idx(x, y); if (i < 0 || pri < this.op[i]) return;
@@ -65,10 +67,10 @@ Grid.prototype.arc = function (cx, cy, R, a0, a1, layer, pri, ch, every) {
     this.put(cx + Math.cos(th) * R, cy + Math.sin(th) * R, ch || slopeChar(-Math.sin(th), Math.cos(th)), layer, pri);
   }
 };
-Grid.prototype.glow = function (x, y, rad, a) {
+Grid.prototype.glow = function (x, y, rad, a, hot) {
   const cw = this.cw, ch = this.ch, nx = Math.ceil(rad / cw), ny = Math.ceil(rad / ch);
   for (let gy = -ny; gy <= ny; gy++) for (let gx = -nx; gx <= nx; gx++) {
-    const d = Math.hypot(gx * cw, gy * ch); if (d < rad) this.dot(x + gx * cw, y + gy * ch, a * (1 - d / rad));
+    const d = Math.hypot(gx * cw, gy * ch); if (d < rad) this.dot(x + gx * cw, y + gy * ch, a * (1 - d / rad), hot);
   }
 };
 Grid.prototype.render = function () {
@@ -80,7 +82,7 @@ Grid.prototype.render = function () {
       if (this.op[i]) { ch = this.o[i]; layer = this.ol[i]; }
       else {
         const v = this.d[i]; if (v <= 0.02) { a += ' '; b += ' '; c3 += ' '; continue; }
-        const k = Math.round((1 - Math.exp(-v * K)) * top); ch = RAMP[k]; layer = k >= SPLIT ? 1 : 0;
+        const k = Math.round((1 - Math.exp(-v * K)) * top); ch = RAMP[k]; layer = this.h[i] ? 2 : k >= SPLIT ? 1 : 0;
       }
       if (layer === 2) { a += ' '; b += ' '; c3 += ch; }
       else if (layer) { a += ch; b += ' '; c3 += ' '; } else { a += ' '; b += ch; c3 += ' '; }
@@ -151,14 +153,16 @@ function dust(r, W, H, per) {
   return out;
 }
 function drawDust(g, D, t) { D.forEach((p) => g.dot(p.x + Math.sin(t * p.sp + p.ph) * 6, p.y + Math.cos(t * p.sp * 0.8 + p.ph) * 4, p.a)); }
+/* a cell body; while it fires (glow > 0.4) the whole burst, ring, fill and halo, turns orange */
 function soma(g, n, R) {
-  g.arc(n.x, n.y, R, 0, TAU, 1, 5);
+  const hot = n.glow > 0.4;
+  g.arc(n.x, n.y, R, 0, TAU, hot ? 2 : 1, 5);
   const nx = Math.ceil(R / g.cw), ny = Math.ceil(R / g.ch);
   for (let gy = -ny; gy <= ny; gy++) for (let gx = -nx; gx <= nx; gx++) {
-    if (Math.hypot(gx * g.cw, gy * g.ch) < R * 0.8) g.dot(n.x + gx * g.cw, n.y + gy * g.ch, 0.16 + n.glow * 0.7 + n.v * 0.25);
+    if (Math.hypot(gx * g.cw, gy * g.ch) < R * 0.8) g.dot(n.x + gx * g.cw, n.y + gy * g.ch, 0.16 + n.glow * 0.7 + n.v * 0.25, hot);
   }
   g.put(n.x, n.y, '@', n.glow > 0.15 ? 2 : 1, 6);
-  if (n.glow > 0.05) g.arc(n.x, n.y, R * (1.25 + (1 - n.glow) * 2.4), 0, TAU, 0, 2, '.', 2);
+  if (n.glow > 0.05) g.arc(n.x, n.y, R * (1.25 + (1 - n.glow) * 2.4), 0, TAU, hot ? 2 : 0, 2, '.', 2);
 }
 function spike(g, P, s) {
   const h = at(P, s);
@@ -190,7 +194,7 @@ function network(cfg) {
       st.pend.splice(i, 1); const n = st.nodes[q.n]; n.v += 1; n.glow = Math.max(n.glow, 0.3);
       if (n.v >= 0.95) fire(st, n);
     }
-    for (let i = st.spikes.length - 1; i >= 0; i--) { const sp = st.spikes[i]; sp.s += sp.v * dt; if (sp.s >= sp.e.P.total) { st.spikes.splice(i, 1); arrive(st, sp.e); } }
+    for (let i = st.spikes.length - 1; i >= 0; i--) { const sp = st.spikes[i]; sp.s += sp.v * TRAVEL * dt; if (sp.s >= sp.e.P.total) { st.spikes.splice(i, 1); arrive(st, sp.e); } }
     for (let i = st.ves.length - 1; i >= 0; i--) { const v = st.ves[i]; v.age += dt; if (v.age > v.life) st.ves.splice(i, 1); }
     st.edges.forEach((e) => { e.flash = Math.max(0, e.flash - dt * 1.4); });
     st.nodes.forEach((n) => { n.v *= Math.exp(-dt * 0.5); n.glow = Math.max(0, n.glow - dt * 0.8); });
@@ -240,14 +244,14 @@ function network(cfg) {
       if (dt > 0) step(st, dt);
       drawDust(g, st.dust, t);
       st.nodes.forEach((n) => {
-        const hot = n.glow > 0.4;
-        n.segs.forEach((sg) => drawPath(g, sg.P, hot && sg.depth < 2 ? 1 : 0, 1));
-        n.marks.forEach((m) => g.put(m.x, m.y, m.ch, 0, 1));
+        const hot = n.glow > 0.4; // a firing cell's dendrites burst orange with its body
+        n.segs.forEach((sg) => drawPath(g, sg.P, hot ? 2 : 0, 1));
+        n.marks.forEach((m) => g.put(m.x, m.y, m.ch, hot ? 2 : 0, 1));
       });
       st.edges.forEach((e) => {
         drawPath(g, e.P, 1, 2);
         e.ranvier.forEach((q) => g.put(q.x, q.y, '+', 1, 3));
-        g.put(e.term.x, e.term.y, 'o', e.flash > 0.3 ? 2 : 1, 4); g.glow(e.term.x, e.term.y, g.cw * 2, 0.25 + e.flash * 0.4);
+        g.put(e.term.x, e.term.y, 'o', e.flash > 0.3 ? 2 : 1, 4); g.glow(e.term.x, e.term.y, g.cw * 2, 0.25 + e.flash * 0.4, e.flash > 0.3);
         const px = -e.ty, py = e.tx, hot = e.flash > 0.2;
         for (let k = -1; k <= 1; k++) g.put(e.post.x + px * k * g.cw * 1.2, e.post.y + py * k * g.ch * 0.9, slopeChar(px, py), hot ? 2 : 0, hot ? 6 : 3);
       });
@@ -289,7 +293,7 @@ function axon() {
       const v = st.P.total / 1.7;
       if (st.time >= st.next) { st.spikes.push(0); st.soma.glow = 1; st.next = st.time + (st.r() < 0.35 ? 0.3 : 1.3 + st.r() * 1.2); }
       for (let i = st.spikes.length - 1; i >= 0; i--) {
-        st.spikes[i] += v * dt;
+        st.spikes[i] += v * TRAVEL * dt;
         if (st.spikes[i] >= st.P.total) { st.spikes.splice(i, 1); st.terms.forEach((T) => { T.flash = 1; }); }
       }
       st.soma.glow = Math.max(0, st.soma.glow - dt * 1.2);
@@ -297,8 +301,9 @@ function axon() {
       drawDust(g, st.dust, t);
       drawPath(g, st.P, 1, 2, '=');
       st.nodes.forEach((s) => { const q = at(st.P, s); g.put(q.x, q.y, '+', 1, 3); });
-      st.dend.forEach((sg) => drawPath(g, sg.P, st.terms[0].flash > 0.4 ? 1 : 0, 1));
-      st.dendMarks.forEach((m) => g.put(m.x, m.y, m.ch, 0, 1));
+      const hit = st.terms[0].flash > 0.4; // the target dendrite bursts orange when the spike lands
+      st.dend.forEach((sg) => drawPath(g, sg.P, hit ? 2 : 0, 1));
+      st.dendMarks.forEach((m) => g.put(m.x, m.y, m.ch, hit ? 2 : 0, 1));
       st.terms.forEach((T) => {
         drawPath(g, T.P, 1, 2);
         const e = at(T.P, T.P.total); g.put(e.x, e.y, 'o', T.flash > 0.3 ? 2 : 1, 4);
@@ -309,7 +314,7 @@ function axon() {
       st.spikes.forEach((s) => {
         let k = -1; for (let i = 0; i < st.nodes.length; i++) if (st.nodes[i] <= s) k = i;
         if (k < 0) return;
-        const q = at(st.P, st.nodes[k]); g.put(q.x, q.y, '@', 2, 8); g.glow(q.x, q.y, g.cw * 3.2, 0.55);
+        const q = at(st.P, st.nodes[k]); g.put(q.x, q.y, '@', 2, 8); g.glow(q.x, q.y, g.cw * 3.2, 0.55, true);
         if (k > 0) { const p = at(st.P, st.nodes[k - 1]); g.put(p.x, p.y, '*', 2, 7); }
       });
     },
@@ -346,7 +351,7 @@ function synapses() {
       st.syn.forEach((S) => {
         if (T >= S.next) { S.spikes.push(0); S.next = T + 0.9 + st.r() * 2.2; }
         for (let i = S.spikes.length - 1; i >= 0; i--) {
-          S.spikes[i] += S.P.total / 0.75 * dt;
+          S.spikes[i] += S.P.total / 0.75 * TRAVEL * dt;
           if (S.spikes[i] >= S.P.total) {
             S.spikes.splice(i, 1); S.flash = 1;
             for (let k = 0; k < 4; k++) st.ves.push({ x0: S.bout.x + (st.r() - 0.5) * cw * 2, y0: S.bout.y, x1: S.cap.x + (st.r() - 0.5) * cw * 2, y1: S.cap.y, age: -k * 0.04, life: 0.3 });
@@ -364,7 +369,7 @@ function synapses() {
         const a = 1 - w.age / 1.6;
         [-1, 1].forEach((d) => {
           const x = w.x + d * W * 0.3 * w.age, y = st.yd(x);
-          g.glow(x, y, cw * 3, 0.5 * a); if (a > 0.35) g.put(x, y, '#', 2, 6);
+          g.glow(x, y, cw * 3, 0.5 * a, a > 0.35); if (a > 0.35) g.put(x, y, '#', 2, 6);
         });
       });
       st.syn.forEach((S) => {
@@ -421,7 +426,7 @@ function brain3d() {
       st.pend.splice(i, 1); const n = st.nodes[q.n]; n.v += 1; n.glow = Math.max(n.glow, 0.3); if (n.v >= 0.95) fire(st, n);
     }
     for (let i = st.spikes.length - 1; i >= 0; i--) {
-      const sp = st.spikes[i]; sp.s += sp.v * dt;
+      const sp = st.spikes[i]; sp.s += sp.v * TRAVEL * dt;
       if (sp.s < sp.e.total) continue;
       st.spikes.splice(i, 1); const e = sp.e; e.flash = 1;
       for (let k = 0; k < 5; k++) st.ves.push({ a: e.term, b: v3.add(e.post, v3.mul(randDir(st.r), st.rs * 0.6)), age: -k * 0.03, life: 0.35 + st.r() * 0.2 });
@@ -500,14 +505,14 @@ function brain3d() {
       st.dust.forEach((p) => { const q = project(st, p); g.dot(q.x, q.y, 0.06 + 0.2 * near(q.z)); });
       st.nodes.forEach((n) => n.dend.forEach(([a, b]) => {
         const pa = project(st, a), pb = project(st, b), z = (pa.z + pb.z) / 2;
-        seg(g, pa, pb, n.glow > 0.4 && near(z) > 0.3 ? 1 : 0, priOf(z));
+        seg(g, pa, pb, n.glow > 0.4 ? 2 : 0, priOf(z)); // a firing cell's dendrites burst orange
       }));
       st.edges.forEach((e) => {
         const scr = e.pts.map((p) => project(st, p));
         for (let k = 1; k < scr.length; k++) { const z = (scr[k].z + scr[k - 1].z) / 2; seg(g, scr[k - 1], scr[k], layerOf(z), priOf(z)); }
         const q = project(st, e.term);
         g.put(q.x, q.y, 'o', e.flash > 0.3 ? 2 : layerOf(q.z), priOf(q.z) + 1);
-        if (e.flash > 0) g.glow(q.x, q.y, cw * 2.5, 0.4 * e.flash);
+        if (e.flash > 0) g.glow(q.x, q.y, cw * 2.5, 0.4 * e.flash, e.flash > 0.3);
       });
       // cell bodies: lit spheres, the character picked by how much light each point faces
       st.nodes.forEach((n) => {
@@ -519,7 +524,7 @@ function brain3d() {
           let v = (0.15 + 0.85 * lam) * (0.55 + 0.45 * nf); v = Math.min(1, v + n.glow * 0.5);
           g.put(c.x + gx * cw, c.y + gy * ch, RAMP[1 + Math.round(v * (RAMP.length - 2))], n.glow > 0.35 ? 2 : nf > 0.45 ? 1 : 0, pri);
         }
-        if (n.glow > 0.05) g.arc(c.x, c.y, R * (1.4 + (1 - n.glow) * 2), 0, TAU, 0, 1, '.', 2);
+        if (n.glow > 0.05) g.arc(c.x, c.y, R * (1.4 + (1 - n.glow) * 2), 0, TAU, n.glow > 0.4 ? 2 : 0, 1, '.', 2);
       });
       st.ves.forEach((v) => {
         if (v.age < 0) return; const f = ease(v.age / v.life);
@@ -568,19 +573,19 @@ function arbor() {
         st.next = st.time + 0.35 + st.r() * 0.6;
       }
       for (let i = st.sig.length - 1; i >= 0; i--) {
-        const S = st.sig[i]; S.s += S.total / 1.4 * dt;
+        const S = st.sig[i]; S.s += S.total / 1.4 * TRAVEL * dt;
         if (S.s >= S.total) {
           st.sig.splice(i, 1); st.n.v += 0.22; st.n.glow = Math.max(st.n.glow, 0.25);
           if (st.n.v >= 1) { st.n.v = 0; st.n.glow = 1; st.out.push(0); }
         }
       }
-      for (let i = st.out.length - 1; i >= 0; i--) { st.out[i] += st.axon.total / 0.9 * dt; if (st.out[i] > st.axon.total) st.out.splice(i, 1); }
+      for (let i = st.out.length - 1; i >= 0; i--) { st.out[i] += st.axon.total / 0.9 * TRAVEL * dt; if (st.out[i] > st.axon.total) st.out.splice(i, 1); }
       st.n.v *= Math.exp(-dt * 0.12); st.n.glow = Math.max(0, st.n.glow - dt * 0.9);
 
       drawDust(g, st.dust, t);
-      const hot = st.n.glow > 0.5;
-      st.segs.forEach((sg) => drawPath(g, sg.P, hot && sg.depth === 0 ? 1 : 0, 1));
-      st.marks.forEach((m) => g.put(m.x, m.y, m.ch, 0, 1));
+      const hot = st.n.glow > 0.4; // firing: the dendrites burst orange with the body
+      st.segs.forEach((sg) => drawPath(g, sg.P, hot ? 2 : 0, 1));
+      st.marks.forEach((m) => g.put(m.x, m.y, m.ch, hot ? 2 : 0, 1));
       drawPath(g, st.axon, 1, 2);
       soma(g, st.n, st.R);
       st.sig.forEach((S) => { // walk from the tip back toward the soma
