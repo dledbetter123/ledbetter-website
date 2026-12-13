@@ -18,24 +18,24 @@
 
 .projectPageBack {
   align-self: flex-start;
-  color: #0f0;
+  color: #111111;
   text-decoration: none;
   font-size: 14px;
 }
 .projectPageBack:hover { text-decoration: underline; }
 
 .projectPageHeader {
-  background-color: rgba(10, 10, 10, 0.42);
+  background-color: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid #E9E9E9;
   border-radius: 20px;
   padding: 20px;
-  color: #fff;
+  color: #111111;
 }
 .projectPageHeader h1 {
   margin: 0 0 12px;
-  color: #0f0;
+  color: #111111;
   font-size: clamp(20px, 4vw, 30px);
   overflow-wrap: break-word;
 }
@@ -53,16 +53,16 @@
 }
 .projectPageLinks:empty { display: none; }
 .projectPageLinks a {
-  color: #0f0;
-  border: 1px solid rgba(0, 255, 0, 0.6);
+  color: #111111;
+  border: 1px solid #CCCCCC;
   border-radius: 6px;
   padding: 8px 14px;
   text-decoration: none;
   font-size: 14px;
 }
 .projectPageLinks a:hover {
-  background-color: rgba(0, 255, 0, 0.85);
-  color: #000;
+  background-color: #111111;
+  color: #FFFFFF;
 }
 
 /* The embedded chat sits in the page flow instead of floating over it and fills the

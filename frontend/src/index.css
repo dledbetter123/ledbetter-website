@@ -5,8 +5,8 @@ body, html {
   padding: 0;
   height: 100%;
   font-family: 'Courier New', monospace; /* Example font */
-  background-color: black; /* Background color */
-  color: white; /* Text color */
+  background-color: #FFFFFF; /* Background color */
+  color: #111111; /* Text color */
   overflow-x: clip;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%; /* keep iOS from enlarging the ASCII art */ /* the home hero art bleeds past the right edge on phones; never let the page pan sideways */
 }

@@ -8,7 +8,7 @@
 .operatorBtn {
   background: none;
   border: none;
-  color: #0f0;
+  color: #111111;
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
@@ -26,17 +26,17 @@
 
 .operatorEnroll {
   background: transparent;
-  border: 1px solid #0f0;
+  border: 1px solid #111111;
   border-radius: 5px;
-  color: #0f0;
+  color: #111111;
   font-family: inherit;
   font-size: 11px;
   padding: 3px 8px;
   cursor: pointer;
 }
 .operatorEnroll:hover:not(:disabled) {
-  background-color: #0f0;
-  color: #000;
+  background-color: #111111;
+  color: #FFFFFF;
 }
 
 .operatorMsg {
@@ -44,9 +44,9 @@
   max-width: 180px;
 }
 .operatorMsg--authed {
-  color: #0f0;
+  color: #111111;
 }
 .operatorMsg--denied,
 .operatorMsg--error {
-  color: rgba(0, 255, 0, 0.65);
+  color: #CCCCCC;
 }

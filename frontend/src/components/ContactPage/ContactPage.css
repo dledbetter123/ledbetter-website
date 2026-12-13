@@ -22,7 +22,7 @@
   
   /* Reuse the .accent-green class for consistency */
   .accent-green {
-    color: #0F0; /* Bright green accent text, as used in IntroPage */
+    color: #111111; /* Bright green accent text, as used in IntroPage */
   }
   
   /* Styling for the contact information, such as email, phone number, and social links */
@@ -37,14 +37,14 @@
   
   /* Additional styles for links to ensure they match your design */
   .contactLink {
-    color: #0F0; /* Optional: match the accent color or choose another */
+    color: #111111; /* Optional: match the accent color or choose another */
     text-decoration: none; /* No underlines for a cleaner look */
     transition: color 0.3s ease; /* Smooth transition for hover effects */
   
   }
   
   .contactLink:hover {
-    color: #FFF; /* Change color on hover for interactivity */
+    color: #555555; /* Change color on hover for interactivity */
   }
 
 .contactPage ul {
@@ -61,13 +61,13 @@
   }
   
   .contactPage .contactLink, .contactPage .contactInfo {
-    color: #0F0; /* Example color */
+    color: #111111; /* Example color */
     text-decoration: none; /* Removes underline from links */
     transition: color 0.3s ease; /* Smooth color transition for hover effects */
   }
   
   .contactPage .contactLink:hover {
-    color: #FFF; /* Color change on hover */
+    color: #555555; /* Color change on hover */
   }
 
   /* Contact form — visitors leave their own info instead of David's being exposed */
@@ -83,16 +83,16 @@
   .contactPrompt {
     margin: 0 0 4px;
     text-align: center;
-    color: #0F0;
+    color: #111111;
   }
 
   .contactField {
     width: 100%;
     box-sizing: border-box;
-    background-color: rgba(0, 0, 0, 0.45);
-    border: 1px solid #0F0;
+    background-color: #FFFFFF;
+    border: 1px solid #111111;
     border-radius: 6px;
-    color: #FFF;
+    color: #111111;
     font-family: inherit;
     font-size: 1rem;
     padding: 10px 12px;
@@ -101,12 +101,12 @@
   }
 
   .contactField::placeholder {
-    color: rgba(0, 255, 0, 0.5);
+    color: #CCCCCC;
   }
 
   .contactField:focus {
-    border-color: #FFF;
-    box-shadow: 0 0 0 2px rgba(0, 255, 0, 0.25);
+    border-color: #111111;
+    box-shadow: 0 0 0 2px #F5F5F4;
   }
 
   textarea.contactField {
@@ -117,9 +117,9 @@
   .contactSend {
     align-self: center;
     background-color: transparent;
-    border: 1px solid #0F0;
+    border: 1px solid #111111;
     border-radius: 6px;
-    color: #0F0;
+    color: #111111;
     cursor: pointer;
     font-family: inherit;
     font-size: 1rem;
@@ -128,8 +128,8 @@
   }
 
   .contactSend:hover:not(:disabled) {
-    background-color: #0F0;
-    color: #000;
+    background-color: #111111;
+    color: #FFFFFF;
   }
 
   .contactSend:disabled {
@@ -139,13 +139,13 @@
 
   .contactOk {
     text-align: center;
-    color: #0F0;
+    color: #111111;
     margin: 4px 0 0;
   }
 
   .contactErr {
     text-align: center;
-    color: #ff6b6b;
+    color: #B91C1C;
     margin: 4px 0 0;
   }
   
@@ -154,30 +154,30 @@
   margin: 14px auto 0;
   max-width: 420px;
   text-align: center;
-  border: 1px solid #0f0;
+  border: 1px solid #111111;
   border-radius: 6px;
   padding: 12px 14px;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: #FFFFFF;
 }
-.resumePrompt p { margin: 0 0 10px; color: #0f0; }
+.resumePrompt p { margin: 0 0 10px; color: #111111; }
 .resumePromptBtns { display: flex; gap: 10px; justify-content: center; }
 .resumePromptBtns button {
   background: transparent;
-  border: 1px solid #0f0;
+  border: 1px solid #111111;
   border-radius: 6px;
-  color: #0f0;
+  color: #111111;
   font-family: inherit;
   font-size: 1rem;
   padding: 6px 22px;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
-.resumePromptBtns button:hover { background-color: #0f0; color: #000; }
+.resumePromptBtns button:hover { background-color: #111111; color: #FFFFFF; }
 .resumeNote {
   margin: 12px auto 0;
   max-width: 420px;
   text-align: center;
-  color: #0f0;
+  color: #111111;
   font-size: 0.95rem;
 }
 
@@ -185,7 +185,7 @@
 .privateLinkNote {
   margin: 0 0 10px;
   text-align: center;
-  color: #0F0;
+  color: #111111;
   opacity: 0.75;
   font-family: 'Courier New', monospace;
   font-size: 13px;
@@ -213,18 +213,18 @@
   padding: 12px 8px;
   box-sizing: border-box;
   min-width: 0;
-  border: 1px solid rgba(0, 255, 0, 0.55);
+  border: 1px solid #CCCCCC;
   border-radius: 12px;
-  background-color: rgba(0, 0, 0, 0.45);
-  color: #0F0;
+  background-color: #FFFFFF;
+  color: #111111;
   text-decoration: none;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .contactPage .contactTile:hover,
 .contactPage .contactTile:focus-visible {
-  border-color: #0F0;
-  background-color: rgba(0, 255, 0, 0.12);
-  color: #FFF;
+  border-color: #111111;
+  background-color: #F5F5F4;
+  color: #111111;
   outline: none;
 }
 .contactPage .contactTile .tileIcon {

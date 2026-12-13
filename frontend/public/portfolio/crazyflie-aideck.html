@@ -12,12 +12,13 @@
 <meta property="og:image:alt" content="David Ledbetter in front of the Y Combinator Y">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.davidamosledbetter.com/og-image.jpg?v=3">
-<link rel="stylesheet" href="portfolio.css?v=2">
+<link rel="stylesheet" href="portfolio.css?v=3">
 <style>
-/* Crazyflie page: the bus colors map onto the portfolio's green palette; the rest styles the two diagrams. */
+/* Crazyflie page: the bus colors map onto the portfolio's category palette (ink, slate, amber, orange,
+   red and greys on white); the rest styles the two diagrams. */
 :root {
   --uart1: var(--green); --uart2: var(--yellow); --i2c: var(--blue); --spi: var(--violet);
-  --ctrl: var(--red); --radio: var(--pink); --mem: var(--orange); --gpio: #6e6e6e;
+  --ctrl: var(--red); --radio: var(--pink); --mem: var(--orange); --gpio: var(--faint);
 }
 .filters { display: flex; flex-wrap: wrap; gap: 4px 22px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--bg); padding-block: 12px; border-bottom: 1px solid var(--line); }
 .filters button {
@@ -28,7 +29,7 @@
 .filters button .sw { width: 8px; height: 8px; background: var(--c, var(--ink)); }
 .filters button:hover { color: var(--ink); }
 .filters button[aria-pressed="true"] { color: var(--c, var(--ink)); border-bottom-color: var(--c, var(--ink)); }
-.filters button:focus-visible, .callout:focus-visible, input:focus-visible { outline: 2px solid var(--i2c); outline-offset: 3px; }
+.filters button:focus-visible, .callout:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 figure { margin: 0; display: grid; gap: 14px; min-width: 0; }
 figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -43,17 +44,17 @@ figure .era { margin: 8px 0 0; font-family: var(--f-mono); font-size: 11px; lett
 
 /* SVG */
 svg text { font-family: var(--f-mono); }
-.board-cf { fill: #000; stroke: var(--outline); stroke-width: 1.1; }
-.board-deck { fill: #000; stroke: var(--outline); stroke-width: 1.1; stroke-dasharray: 5 3; }
-.arm-o { stroke: var(--dim); stroke-width: 26; stroke-linecap: round; }
-.arm { stroke: #000; stroke-width: 24; stroke-linecap: round; }
-.motor { fill: #000; stroke: var(--dim); stroke-width: 1.2; }
+.board-cf { fill: var(--bg); stroke: var(--outline); stroke-width: 1.1; }
+.board-deck { fill: var(--bg); stroke: var(--outline); stroke-width: 1.1; stroke-dasharray: 5 3; }
+.arm-o { stroke: var(--faint); stroke-width: 26; stroke-linecap: round; }
+.arm { stroke: var(--bg); stroke-width: 24; stroke-linecap: round; }
+.motor { fill: var(--bg); stroke: var(--faint); stroke-width: 1.2; }
 .motor-l { font-size: 10px; fill: var(--muted); }
 .silk { fill: var(--muted); font-size: 9px; letter-spacing: .1em; }
-.chip { fill: #000; stroke: var(--ink); stroke-width: 1; }
+.chip { fill: var(--figure); stroke: var(--ink); stroke-width: 1; }
 .chip-l { fill: var(--ink); font-size: 10.5px; font-weight: 600; }
 .chip-s { fill: var(--muted); font-size: 7.5px; }
-.lens { fill: #000; stroke: var(--i2c); stroke-width: 1.2; }
+.lens { fill: var(--bg); stroke: var(--i2c); stroke-width: 1.2; }
 .pad { fill: var(--copper); }
 .pad-ring { fill: none; stroke: var(--copper); stroke-width: 1.6; }
 .pad-unused { opacity: .35; }
@@ -104,7 +105,7 @@ td { color: var(--muted); }
 td.ai { color: var(--ink); font-weight: 600; }
 td.clash { color: var(--uart1); font-weight: 600; }
 td.shared { color: var(--i2c); }
-td.empty { color: var(--dim); }
+td.empty { color: var(--quiet); }
 .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 28px; }
 .stat { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .stat b { font-family: var(--f-display); font-size: 34px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c, var(--ink)); }
@@ -564,6 +565,6 @@ table.speed td:nth-child(2) { font-family: var(--f-mono); font-size: 13px; color
 })();
 </script>
 
-<script src="ask.js?v=2" defer></script>
+<script src="ask.js?v=3" defer></script>
 </body>
 </html>

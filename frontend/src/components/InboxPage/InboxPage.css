@@ -1,13 +1,13 @@
 .inboxPage {
   min-height: 100vh;
-  background-color: #000;
-  color: #b6ffb6;
+  background-color: #FFFFFF;
+  color: #111111;
   font-family: 'Courier New', monospace;
   padding: 24px 16px 60px;
   box-sizing: border-box;
 }
 .inboxTitle {
-  color: #0f0;
+  color: #111111;
   text-align: center;
   font-size: 20px;
   letter-spacing: 1px;
@@ -17,14 +17,14 @@
   max-width: 420px;
   margin: 40px auto;
   text-align: center;
-  border: 1px solid #073;
+  border: 1px solid #CCCCCC;
   border-radius: 6px;
   padding: 24px;
 }
 .inboxAuth button, .inboxBar button, .inboxSend {
-  background-color: #000;
-  color: #0f0;
-  border: 1px solid #0f0;
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #111111;
   border-radius: 4px;
   padding: 8px 16px;
   font-family: inherit;
@@ -32,29 +32,29 @@
   cursor: pointer;
 }
 .inboxAuth button:hover, .inboxBar button:hover, .inboxSend:hover:not(:disabled) {
-  background-color: rgba(0, 255, 0, 0.85);
-  color: #000;
+  background-color: #111111;
+  color: #FFFFFF;
 }
-.inboxSend:disabled { color: #555; border-color: #333; cursor: default; }
-.inboxErr { color: #ff9000; }
-.inboxEmpty { color: #6f6; text-align: center; }
+.inboxSend:disabled { color: #999999; border-color: #CCCCCC; cursor: default; }
+.inboxErr { color: #B45309; }
+.inboxEmpty { color: #555555; text-align: center; }
 .inboxList { max-width: 720px; margin: 0 auto; }
 .inboxBar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
-  color: #6f6;
+  color: #555555;
   font-size: 13px;
 }
 .inboxMsg {
-  border: 1px solid #073;
+  border: 1px solid #CCCCCC;
   border-radius: 6px;
   padding: 14px;
   margin-bottom: 16px;
-  background-color: #050a05;
+  background-color: #FAFAFA;
 }
-.inboxMsg.replied { border-color: rgba(0, 255, 0, 0.25); opacity: 0.92; }
+.inboxMsg.replied { border-color: #F5F5F4; opacity: 0.92; }
 .inboxMeta {
   display: flex;
   flex-wrap: wrap;
@@ -63,10 +63,10 @@
   font-size: 12px;
   margin-bottom: 8px;
 }
-.inboxName { color: #d6ffd6; font-weight: 700; }
-.inboxEmail { color: #6fff9f; text-decoration: underline; }
-.inboxTs, .inboxLoc { color: #6f6; }
-.inboxReplied { color: #0f0; font-weight: 700; }
+.inboxName { color: #000000; font-weight: 700; }
+.inboxEmail { color: #111111; text-decoration: underline; }
+.inboxTs, .inboxLoc { color: #555555; }
+.inboxReplied { color: #111111; font-weight: 700; }
 .inboxThread {
   display: flex;
   flex-direction: column;
@@ -87,29 +87,29 @@
 }
 .inboxBubble.in {
   align-self: flex-start;
-  background-color: #0c160c;
-  border: 1px solid #0a3d0a;
-  color: #d6ffd6;
+  background-color: #F5F5F4;
+  border: 1px solid #E9E9E9;
+  color: #000000;
   border-top-left-radius: 3px;
 }
 .inboxBubble.out {
   align-self: flex-end;
-  background-color: rgba(0, 255, 0, 0.12);
-  border: 1px solid rgba(0, 255, 0, 0.4);
-  color: #eaffea;
+  background-color: #F5F5F4;
+  border: 1px solid #CCCCCC;
+  color: #111111;
   border-top-right-radius: 3px;
 }
 .inboxBubbleBody { white-space: pre-wrap; }
-.inboxBubbleTs { margin-top: 4px; font-size: 10px; color: #5d8a5d; }
+.inboxBubbleTs { margin-top: 4px; font-size: 10px; color: #999999; }
 .inboxBubble.out .inboxBubbleTs { text-align: right; }
 .inboxReplyBox {
   width: 100%;
   box-sizing: border-box;
   margin-top: 10px;
   min-height: 64px;
-  background-color: #000;
-  color: #fff;
-  border: 1px solid #073;
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #CCCCCC;
   border-radius: 4px;
   padding: 8px;
   font-family: inherit;

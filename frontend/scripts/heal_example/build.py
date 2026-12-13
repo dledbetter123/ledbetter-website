@@ -203,8 +203,8 @@ X_LINE, X_PRIOR, X_RUN, X_HEAL = 452, 500, 682, 852
 W = 1000
 H = TOP + RH * len(rows) + 14
 e = html.escape
-CLS = {'ok': 'var(--green)', 'branch': 'var(--muted)', 'skip': 'var(--dim)', 'dev': 'var(--yellow)',
-       'none': 'var(--dim)'}
+CLS = {'ok': 'var(--green)', 'branch': 'var(--muted)', 'skip': 'var(--quiet)', 'dev': 'var(--yellow)',
+       'none': 'var(--quiet)'}
 MARK = {'ok': '✓ ', 'dev': '✗ ', 'branch': '', 'skip': '', 'none': ''}
 
 svg = []
@@ -302,14 +302,14 @@ SYS_ALERTS = 0  # of the 50 runs, how many showed a system alert at launch
 def btn(x, y, w, h, label, filled=False):
     fill = 'var(--green)' if filled else 'none'
     stroke = 'var(--green)' if filled else 'var(--dim)'
-    color = '#000' if filled else 'var(--ink)'
+    color = '#FFFFFF' if filled else 'var(--ink)'
     weight = ' font-weight: 600;' if filled else ''
     return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" style="fill: {fill}; stroke: {stroke}"/>'
             f'<text x="{x + w / 2:g}" y="{y + h / 2 + 4:g}" text-anchor="middle" style="fill: {color}; font-size: 11px;{weight}">{e(label)}</text>')
 
 
 def item(y, name, price):
-    return (f'<rect x="26" y="{y}" width="188" height="48" rx="6" style="fill: #0b0b0b; stroke: var(--line)"/>'
+    return (f'<rect x="26" y="{y}" width="188" height="48" rx="6" style="fill: var(--figure); stroke: var(--line)"/>'
             f'<rect x="36" y="{y + 10}" width="28" height="28" rx="4" style="fill: var(--line)"/>'
             f'<text x="74" y="{y + 28}" style="fill: var(--ink); font-size: 11px">{e(name)}</text>'
             f'<text x="204" y="{y + 28}" text-anchor="end" style="fill: var(--muted); font-size: 11px">{e(price)}</text>')
@@ -324,13 +324,13 @@ def ctext(y, t, size=11, fill='var(--ink)', bold=False):
     return f'<text x="120" y="{y}" text-anchor="middle" style="fill: {fill}; font-size: {size}px;{w}">{e(t)}</text>'
 
 
-BACKDROP = '<rect x="3" y="3" width="234" height="474" rx="30" style="fill: rgba(0, 0, 0, .62)"/>'
+BACKDROP = '<rect x="3" y="3" width="234" height="474" rx="30" style="fill: rgba(17, 17, 17, .32)"/>'
 
 
 def dialog(y, h, lines, left, right):
     """An alert box: centered lines, then two buttons split by hairlines."""
     sep = y + h - 50
-    return (BACKDROP + f'<rect x="30" y="{y}" width="180" height="{h}" rx="12" style="fill: #161616; stroke: var(--dim)"/>'
+    return (BACKDROP + f'<rect x="30" y="{y}" width="180" height="{h}" rx="12" style="fill: var(--bg); stroke: var(--dim)"/>'
             + ''.join(ctext(*ln) for ln in lines)
             + f'<path d="M30,{sep} H210 M120,{sep} V{y + h}" style="stroke: var(--dim); fill: none"/>'
             f'<text x="75" y="{sep + 29}" text-anchor="middle" style="fill: var(--link); font-size: 11px">{e(left)}</text>'
@@ -340,7 +340,7 @@ def dialog(y, h, lines, left, right):
 def phone_svg(cart_label, build_label, aria):
     return (
         f'<svg viewBox="0 0 240 480" role="img" aria-label="{e(aria)}">'
-        '<rect x="3" y="3" width="234" height="474" rx="30" style="fill: #000; stroke: var(--dim); stroke-width: 2"/>'
+        '<rect x="3" y="3" width="234" height="474" rx="30" style="fill: var(--bg); stroke: var(--faint); stroke-width: 2"/>'
         '<rect x="92" y="12" width="56" height="16" rx="8" style="fill: var(--line)"/>'
         '<text x="26" y="25" class="d-note">9:41</text>'
         f'<text x="214" y="25" text-anchor="end" class="d-note">{e(build_label)}</text>'
@@ -365,7 +365,7 @@ def phone_svg(cart_label, build_label, aria):
                                                 (212, 'Notifications may include alerts,', 9.5, 'var(--muted)'),
                                                 (225, 'sounds and icon badges.', 9.5, 'var(--muted)')],
                                       'Don’t Allow', 'Allow') + '</g>'
-        '<g class="ha-toast"><rect x="22" y="282" width="196" height="46" rx="6" style="fill: #000; stroke: var(--yellow)"/>'
+        '<g class="ha-toast"><rect x="22" y="282" width="196" height="46" rx="6" style="fill: var(--bg); stroke: var(--yellow)"/>'
         '<text class="ha-t1" x="120" y="301" text-anchor="middle" style="fill: var(--yellow); font-size: 10.5px"></text>'
         '<text class="ha-t2" x="120" y="317" text-anchor="middle" style="fill: var(--yellow); font-size: 10.5px"></text></g>'
         '<text class="ha-hud" x="120" y="461" text-anchor="middle"></text>'
@@ -540,7 +540,7 @@ def player(sc, first):
     </div>"""
 
 
-GIF_V = 2  # bump when record.py re-records, so browsers drop cached GIFs
+GIF_V = 3  # bump when record.py re-records, so browsers drop cached GIFs
 
 
 def gif_size(rid):

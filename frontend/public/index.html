@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta name="description" content="David Ledbetter — machine-learning & full-stack software engineer at Apple. Portfolio with live projects, IEEE/URCAD publications, and LedbetterLM, an AI you can ask about my work. Agents can talk to it over HTTP — see /llms.txt." />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico?v=6" sizes="any" />
@@ -46,53 +46,53 @@
          full interactive portfolio; crawlers, link previewers, and JS-limited readers
          get this real, indexable summary. -->
     <div id="root">
-      <main style="max-width:760px;margin:0 auto;padding:24px;color:#fff;background:#000;font-family:'Courier New',monospace;line-height:1.5">
-        <h1 style="color:#0F0">David Ledbetter</h1>
+      <main style="max-width:760px;margin:0 auto;padding:24px;color:#111;background:#fff;font-family:'Courier New',monospace;line-height:1.5">
+        <h1 style="color:#111">David Ledbetter</h1>
         <p>Machine-learning &amp; full-stack software engineer at Apple, building agentic AI
            systems. BS &amp; MS in Computer Science (UMBC); researcher at UMBC's Ebiquity Lab.</p>
 
-        <h2 style="color:#0F0">Ask LedbetterLM</h2>
+        <h2 style="color:#111">Ask LedbetterLM</h2>
         <p>This site hosts <strong>LedbetterLM</strong>, an AI you can ask about David's
            projects, papers, research, and code — it browses his public GitHub repos live to
            answer. With JavaScript enabled, chat in the corner widget. AI agents and bots can
            talk to it directly over HTTP — see
-           <a href="/llms.txt" style="color:#0F0">/llms.txt</a> (POST <code>/api/chat</code>,
+           <a href="/llms.txt" style="color:#111">/llms.txt</a> (POST <code>/api/chat</code>,
            no auth required).</p>
         <p>Connect your own Claude: add <code>https://www.davidamosledbetter.com/api/mcp</code>
            as a custom connector (no sign-in), or run
            <code>claude mcp add --transport http ledbetter https://www.davidamosledbetter.com/api/mcp</code>
-           in Claude Code. Steps: <a href="/connect" style="color:#0F0">/connect</a>.</p>
+           in Claude Code. Steps: <a href="/connect" style="color:#111">/connect</a>.</p>
 
-        <h2 style="color:#0F0">How it works (architecture)</h2>
+        <h2 style="color:#111">How it works (architecture)</h2>
         <p>Serverless on AWS: a React single-page app on S3 + CloudFront; a Go AWS Lambda
            backend (LedbetterLM) behind API Gateway; Gemini with live GitHub tool-use for
            answers; DynamoDB-backed rate and cost caps; secrets in Secrets Manager. ~$2/month.</p>
 
-        <h2 style="color:#0F0">Projects &amp; Research</h2>
+        <h2 style="color:#111">Projects &amp; Research</h2>
         <ul>
-          <li><a href="/portfolio/self-healing-agent" style="color:#0F0">Self-Healing Automation (Apple)</a></li>
-          <li><a href="/portfolio/thesis" style="color:#0F0">Master's Thesis: Lingual-First Host Intrusion Detection</a></li>
-          <li><a href="/portfolio/crazyflie-aideck" style="color:#0F0">Crazyflie AI-Deck</a>: onboard obstacle detection and YOLO target tracking for a nano-drone, GAP8 RISC-V firmware, and a serial link carried over the deck's I2C lines</li>
-          <li><a href="/portfolio/drone-feed-agreement" style="color:#0F0">Drone Feed Agreement</a>: MatchFormer and a variance map across image contours score agreement between drone video feeds, so a compromised feed stands out (Ebiquity Lab, UMBC)</li>
-          <li><a href="/portfolio/pathion" style="color:#0F0">Pathion (formerly LILO)</a>: lead researcher; in-browser AI coding tutor (WebNN/WebGPU)</li>
-          <li><a href="/portfolio/char-aware-lm" style="color:#0F0">Character-Aware Neural Language Model</a></li>
-          <li><a href="/portfolio/kernel-mailbox" style="color:#0F0">Kernel Mailbox Simulation</a></li>
-          <li><a href="/portfolio/trade-companion" style="color:#0F0">Algorithmic Trading Companion</a></li>
-          <li><a href="/portfolio/nsbe-website" style="color:#0F0">NSBE Chapter Website</a></li>
-          <li><a href="/portfolio/this-website" style="color:#0F0">This website</a> (serverless React + Go Lambda on AWS)</li>
+          <li><a href="/portfolio/self-healing-agent" style="color:#111">Self-Healing Automation (Apple)</a></li>
+          <li><a href="/portfolio/thesis" style="color:#111">Master's Thesis: Lingual-First Host Intrusion Detection</a></li>
+          <li><a href="/portfolio/crazyflie-aideck" style="color:#111">Crazyflie AI-Deck</a>: onboard obstacle detection and YOLO target tracking for a nano-drone, GAP8 RISC-V firmware, and a serial link carried over the deck's I2C lines</li>
+          <li><a href="/portfolio/drone-feed-agreement" style="color:#111">Drone Feed Agreement</a>: MatchFormer and a variance map across image contours score agreement between drone video feeds, so a compromised feed stands out (Ebiquity Lab, UMBC)</li>
+          <li><a href="/portfolio/pathion" style="color:#111">Pathion (formerly LILO)</a>: lead researcher; in-browser AI coding tutor (WebNN/WebGPU)</li>
+          <li><a href="/portfolio/char-aware-lm" style="color:#111">Character-Aware Neural Language Model</a></li>
+          <li><a href="/portfolio/kernel-mailbox" style="color:#111">Kernel Mailbox Simulation</a></li>
+          <li><a href="/portfolio/trade-companion" style="color:#111">Algorithmic Trading Companion</a></li>
+          <li><a href="/portfolio/nsbe-website" style="color:#111">NSBE Chapter Website</a></li>
+          <li><a href="/portfolio/this-website" style="color:#111">This website</a> (serverless React + Go Lambda on AWS)</li>
         </ul>
 
-        <h2 style="color:#0F0">Publications &amp; Presentations</h2>
+        <h2 style="color:#111">Publications &amp; Presentations</h2>
         <ul>
-          <li><a href="https://ieeexplore.ieee.org/abstract/document/11309858" style="color:#0F0">Impostors Among Us: An Agentic Approach to Identifying and Resolving Conflicts in Collaborative Network Environments</a> (IEEE 2025)</li>
+          <li><a href="https://ieeexplore.ieee.org/abstract/document/11309858" style="color:#111">Impostors Among Us: An Agentic Approach to Identifying and Resolving Conflicts in Collaborative Network Environments</a> (IEEE 2025)</li>
           <li>Energy-Efficient Onboard Autonomous Drone Navigation (URCAD 2022, poster)</li>
         </ul>
 
-        <h2 style="color:#0F0">Contact</h2>
+        <h2 style="color:#111">Contact</h2>
         <ul>
-          <li>GitHub: <a href="https://github.com/dledbetter123" style="color:#0F0">github.com/dledbetter123</a></li>
-          <li>LinkedIn: <a href="https://www.linkedin.com/in/david-ledbetter-umbc" style="color:#0F0">david-ledbetter-umbc</a></li>
-          <li>Résumé: <a href="https://davidamosledbetter-portfolio.s3.amazonaws.com/resume" style="color:#0F0">PDF</a></li>
+          <li>GitHub: <a href="https://github.com/dledbetter123" style="color:#111">github.com/dledbetter123</a></li>
+          <li>LinkedIn: <a href="https://www.linkedin.com/in/david-ledbetter-umbc" style="color:#111">david-ledbetter-umbc</a></li>
+          <li>Résumé: <a href="https://davidamosledbetter-portfolio.s3.amazonaws.com/resume" style="color:#111">PDF</a></li>
         </ul>
       </main>
     </div>

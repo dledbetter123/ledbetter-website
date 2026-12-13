@@ -36,8 +36,8 @@ body, html {
   padding: 0;
   height: 100%;
   font-family: 'Courier New', monospace;
-  background-color: black;
-  color: white;
+  background-color: #FFFFFF;
+  color: #111111;
 }
 
 section {
@@ -45,8 +45,8 @@ section {
   justify-content: center;
   align-items: center;
   height: 100vh;
-  color: white;
-  background-color: black;
+  color: #111111;
+  background-color: #FFFFFF;
   padding: 20px;
   box-sizing: border-box;
 }

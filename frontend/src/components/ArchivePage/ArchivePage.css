@@ -2,16 +2,16 @@
    Zero external font/script dependencies (strict CSP 'self' compliant). */
 
 .archive-shell {
-  --bg: #000000;
-  --surface: #070907;
-  --ink: #f4f4f4;
-  --muted: #9a9a9a;
-  --dim: #4a4a4a;
-  --line: #1e1e1e;
-  --accent: #39d353;
-  --lm: #00aa00;
-  --lm-hover: #00cc00;
-  --link: #75ffd3;
+  --bg: #FFFFFF;
+  --surface: #FAFAFA;
+  --ink: #111111;
+  --muted: #555555;
+  --dim: #999999;
+  --line: #E9E9E9;
+  --accent: #111111;
+  --lm: #111111;
+  --lm-hover: #333333;
+  --link: #111111;
   --f-display: "Archive Display", "Arial Narrow", system-ui, sans-serif;
   --f-body: "Archive Body", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "Archive Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -80,7 +80,7 @@
 .archive-input {
   flex: 1;
   min-width: 0;
-  background: #000;
+  background: #FFFFFF;
   border: 1px solid var(--dim);
   color: var(--ink);
   font-family: var(--f-mono);
@@ -119,7 +119,7 @@
   width: 100%;
   background: var(--lm);
   border-color: var(--lm);
-  color: #000;
+  color: #FFFFFF;
   font-weight: 700;
   padding: 12px 16px;
 }
@@ -132,9 +132,9 @@
 .archive-error {
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid #6b2424;
-  background: #140808;
-  color: #ff9c9c;
+  border: 1px solid #FCA5A5;
+  background: #FEF2F2;
+  color: #B91C1C;
   font-family: var(--f-mono);
   font-size: 12px;
 }
@@ -156,7 +156,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(0, 0, 0, 0.94);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   padding: 12px 20px;
@@ -196,7 +196,7 @@
 }
 
 .archive-search {
-  background: #000;
+  background: #FFFFFF;
   border: 1px solid var(--dim);
   color: var(--ink);
   font-family: var(--f-mono);
@@ -261,7 +261,7 @@
 }
 
 .archive-toc-link.lvl-2 {
-  color: #d6d6d6;
+  color: #333333;
   font-weight: 600;
   margin-top: 6px;
 }
@@ -302,7 +302,7 @@
   font-family: var(--f-display);
   font-size: 20px;
   font-weight: 600;
-  color: #ffffff;
+  color: #000000;
   margin: 28px 0 10px 0;
   scroll-margin-top: 76px;
 }
@@ -318,14 +318,14 @@
 
 .archive-article p {
   margin: 0 0 14px 0;
-  color: #e6e6e6;
+  color: #222222;
 }
 
 .archive-article ul,
 .archive-article ol {
   margin: 0 0 16px 0;
   padding-left: 24px;
-  color: #e6e6e6;
+  color: #222222;
 }
 
 .archive-article li {
@@ -333,21 +333,21 @@
 }
 
 .archive-article strong {
-  color: #ffffff;
+  color: #000000;
   font-weight: 600;
 }
 
 .archive-article code {
   font-family: var(--f-mono);
   font-size: 0.87em;
-  background: #111611;
-  border: 1px solid #1f2b1f;
-  color: #c8ffd4;
+  background: #F5F5F4;
+  border: 1px solid #E9E9E9;
+  color: #111111;
   padding: 1px 5px;
 }
 
 .archive-pre {
-  background: #080b08;
+  background: #F5F5F4;
   border: 1px solid var(--line);
   padding: 14px 16px;
   overflow-x: auto;
@@ -358,7 +358,7 @@
   background: transparent;
   border: none;
   padding: 0;
-  color: #d8f8de;
+  color: #111111;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -367,8 +367,8 @@
   margin: 0 0 16px 0;
   padding: 10px 16px;
   border-left: 3px solid var(--accent);
-  background: #080d08;
-  color: #d4e8d8;
+  background: #F5F5F4;
+  color: #222222;
 }
 
 .archive-quote p:last-child {
@@ -401,7 +401,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--accent);
-  background: #0a0f0a;
+  background: #F5F5F4;
   border-bottom: 1px solid var(--dim);
   padding: 9px 10px;
   text-align: left;
@@ -411,12 +411,12 @@
 .archive-table td {
   border-bottom: 1px solid var(--line);
   padding: 8px 10px;
-  color: #e4e4e4;
+  color: #222222;
   vertical-align: top;
 }
 
 .archive-table tr:nth-child(even) td {
-  background: #050705;
+  background: #FAFAFA;
 }
 
 .archive-link {
@@ -426,8 +426,8 @@
 }
 
 .archive-doc-link {
-  background: #0b160d;
-  border: 1px solid #22542b;
+  background: #F5F5F4;
+  border: 1px solid #CCCCCC;
   color: var(--link);
   font-family: var(--f-mono);
   font-size: 0.86em;
@@ -441,8 +441,8 @@
 
 .archive-doc-link:hover {
   border-color: var(--accent);
-  background: #122416;
-  color: #ffffff;
+  background: #EDEDED;
+  color: #000000;
 }
 
 .archive-brand-btn {
@@ -470,8 +470,8 @@
   width: 100%;
   margin-bottom: 14px;
   text-align: left;
-  background: #0a140b;
-  border: 1px solid #24572c;
+  background: #F5F5F4;
+  border: 1px solid #CCCCCC;
   color: var(--link);
   font-family: var(--f-mono);
   font-size: 11.5px;
@@ -481,7 +481,7 @@
 
 .archive-back-btn:hover {
   border-color: var(--accent);
-  color: #ffffff;
+  color: #000000;
 }
 
 .archive-doc-banner {
@@ -492,8 +492,8 @@
   gap: 12px;
   padding: 12px 14px;
   margin-bottom: 22px;
-  border: 1px solid #22542b;
-  background: #070d08;
+  border: 1px solid #CCCCCC;
+  background: #FAFAFA;
 }
 
 .archive-doc-banner-path {
@@ -502,7 +502,7 @@
 
 .archive-library-drawer {
   border-bottom: 1px solid var(--line);
-  background: #060906;
+  background: #FAFAFA;
   padding: 20px;
 }
 
@@ -528,7 +528,7 @@
 
 .archive-library-group {
   border: 1px solid var(--line);
-  background: #000000;
+  background: #FFFFFF;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -549,8 +549,8 @@
 
 .archive-library-item:hover,
 .archive-library-item.current {
-  border-color: #25582e;
-  background: #0a140b;
+  border-color: #111111;
+  background: #F5F5F4;
 }
 
 .archive-library-name {
@@ -572,13 +572,13 @@
   color: var(--accent);
   padding: 8px 12px;
   border: 1px solid var(--line);
-  background: #070c07;
+  background: #FAFAFA;
   margin-bottom: 20px;
 }
 
 .archive-highlight {
-  background: #1c5a27;
-  color: #ffffff;
+  background: #111111;
+  color: #FFFFFF;
   padding: 0 2px;
 }
 

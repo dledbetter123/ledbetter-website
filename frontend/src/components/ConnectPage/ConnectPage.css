@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 16px;
   text-align: left;
-  color: #fff;
+  color: #111111;
   font-family: 'Courier New', monospace;
   position: relative; /* above the fixed glyph wall */
   z-index: 2;
@@ -18,7 +18,7 @@
 
 .connectBack {
   align-self: flex-start;
-  color: #0f0;
+  color: #111111;
   text-decoration: none;
   font-size: 14px;
 }
@@ -31,10 +31,10 @@
 }
 
 .connectCard {
-  background-color: rgba(10, 10, 10, 0.42);
+  background-color: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid #E9E9E9;
   border-radius: 20px;
   padding: 20px;
   line-height: 1.5;
@@ -42,28 +42,28 @@
 }
 .connectCard h1 {
   margin: 0 0 10px;
-  color: #0f0;
+  color: #111111;
   font-size: clamp(22px, 5vw, 30px);
 }
 .connectCard h2 {
   margin: 0 0 10px;
-  color: #0f0;
+  color: #111111;
   font-size: 18px;
 }
 .connectCard p { margin: 0 0 12px; }
 .connectCard ol,
 .connectCard ul { margin: 0; padding-left: 22px; }
 .connectCard li + li { margin-top: 6px; }
-.connectCard a { color: #0f0; }
+.connectCard a { color: #111111; }
 
 .connectNote {
   margin: 12px 0 0 !important;
-  color: rgba(255, 255, 255, 0.72);
+  color: #555555;
   font-size: 14px;
 }
 
 .connectTools code,
-.connectCard li code { color: #0f0; }
+.connectCard li code { color: #111111; }
 
 .connectCopy {
   display: flex;
@@ -74,11 +74,11 @@
 .connectCopy code {
   flex: 1 1 auto;
   min-width: 0;
-  background-color: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(0, 255, 0, 0.45);
+  background-color: #F5F5F4;
+  border: 1px solid #CCCCCC;
   border-radius: 6px;
   padding: 10px 12px;
-  color: #0f0;
+  color: #111111;
   font-size: 14px;
   overflow-x: auto;
   white-space: nowrap;
@@ -89,15 +89,15 @@
   flex: 0 0 auto;
   min-width: 76px;
   background: transparent;
-  border: 1px solid #0f0;
+  border: 1px solid #111111;
   border-radius: 6px;
-  color: #0f0;
+  color: #111111;
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
   padding: 0 14px;
 }
 .connectCopy button:hover {
-  background-color: #0f0;
-  color: #000;
+  background-color: #111111;
+  color: #FFFFFF;
 }

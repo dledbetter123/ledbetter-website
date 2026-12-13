@@ -21,8 +21,8 @@
   pointer-events: none;
 }
 
-/* The "Ask LedbetterLM" button, the same design as the portfolio pages' .ask-fab: green mono
-   caps and a pulsing dot over emerging glass, a frosted green layer densest at the center and
+/* The "Ask LedbetterLM" button, the same design as the portfolio pages' .ask-fab: black mono
+   caps and a pulsing dot over emerging glass, a frosted grey layer densest at the center and
    masked to nothing at the edges, so the button rises out of the page with no border or hard edge.
    JetBrains Mono is declared in public/index.html from the portfolio's font file. */
 .chatToggle {
@@ -38,8 +38,8 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #2bff2b;
-  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 255, 0, 0.35);
+  color: #111111;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.7);
   background: none;
   border: 0;
   border-radius: 0;
@@ -53,7 +53,7 @@
   inset: -12px -34px;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(0, 200, 0, 0.15) 0%, rgba(0, 180, 0, 0.06) 55%, rgba(0, 180, 0, 0) 80%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.052) 0%, rgba(0, 0, 0, 0.021) 55%, rgba(0, 0, 0, 0.0) 80%);
   -webkit-backdrop-filter: blur(3px) saturate(1.4) brightness(1.08);
   backdrop-filter: blur(3px) saturate(1.4) brightness(1.08);
   -webkit-mask-image: radial-gradient(ellipse at center, #000 52%, transparent 80%);
@@ -64,24 +64,24 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: currentColor;
+  background: #EA580C; /* the orange accent, as on corticalml.com */
   animation: chatTogglePulse 1.6s ease-in-out infinite;
 }
 .chatToggle:hover::after {
-  background: radial-gradient(ellipse at center, rgba(0, 210, 0, 0.26) 0%, rgba(0, 190, 0, 0.11) 55%, rgba(0, 190, 0, 0) 80%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.091) 0%, rgba(0, 0, 0, 0.038) 55%, rgba(0, 0, 0, 0.0) 80%);
 }
 
-/* Idle: the waveforms talk, muted. The label and the glass hold still in a darker green; only the
-   two waves scroll and change height, like a voice on a quiet channel. Hover (below) lights the
-   button to neon, eases the glass up 8% and holds it there, and turns the waves up. */
+/* Idle: the waveforms talk, muted. The label and the glass hold still in dark grey; only the
+   two waves scroll and change height, like a voice on a quiet channel. Hover (below) darkens the
+   button to black, eases the glass up 8% and holds it there, and turns the waves up. */
 .chatToggle:not(.open) {
-  color: #22cc22;
+  color: #333333;
 }
 .chatToggle:not(.open)::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%2322cc22' stroke-opacity='0.3' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%2322cc22' stroke-opacity='0.18' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at center, rgba(34, 204, 34, 0.16) 0%, rgba(34, 204, 34, 0.06) 55%, rgba(34, 204, 34, 0) 80%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23111111' stroke-opacity='0.3' stroke-width='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23111111' stroke-opacity='0.18' stroke-width='0.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.064) 0%, rgba(0, 0, 0, 0.024) 55%, rgba(0, 0, 0, 0.0) 80%);
   background-size: 40px 60%, 24px 40%, 100% 100%;
   background-repeat: repeat-x, repeat-x, no-repeat;
   background-position: 0 50%, 0 50%, 0 0;
@@ -104,24 +104,24 @@
   100% { background-size: 40px 55%, 24px 38%, 100% 100%; }
 }
 @keyframes chatToggleIdleRings {
-  0%   { box-shadow: 0 0 0 0 rgba(34, 204, 34, 0.35); }
-  49%  { box-shadow: 0 0 0 5px rgba(34, 204, 34, 0); }
-  50%  { box-shadow: 0 0 0 0 rgba(34, 204, 34, 0.25); }
-  100% { box-shadow: 0 0 0 9px rgba(34, 204, 34, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.14); }
+  49%  { box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.0); }
+  50%  { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.1); }
+  100% { box-shadow: 0 0 0 9px rgba(0, 0, 0, 0.0); }
 }
 
-/* Hover: neon, the glass eased up 8%, and the waves louder and faster. */
+/* Hover: black, the glass eased up 8%, and the waves louder and faster. */
 .chatToggle:not(.open):hover,
 .chatToggle:not(.open):focus-visible {
-  color: #39ff14;
-  text-shadow: 0 0 4px #39ff14, 0 0 12px #39ff14, 0 0 26px rgba(57, 255, 20, 0.6);
+  color: #000000;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
 }
 .chatToggle:not(.open):hover::after,
 .chatToggle:not(.open):focus-visible::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%2339ff14' stroke-opacity='0.6' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%2339ff14' stroke-opacity='0.35' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at center, rgba(57, 255, 20, 0.4) 0%, rgba(57, 255, 20, 0.15) 55%, rgba(57, 255, 20, 0) 80%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q10.0 0 20.0 10 T40 10' fill='none' stroke='%23000000' stroke-opacity='0.6' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q6.0 0 12.0 10 T24 10' fill='none' stroke='%23000000' stroke-opacity='0.35' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.045) 55%, rgba(0, 0, 0, 0.0) 80%);
   background-size: 40px 70%, 24px 45%, 100% 100%;
   background-repeat: repeat-x, repeat-x, no-repeat;
   background-position: 0 50%, 0 50%, 0 0;
@@ -147,10 +147,10 @@
   100% { background-size: 40px 70%, 24px 45%, 100% 100%; }
 }
 @keyframes chatToggleRings {
-  0%   { box-shadow: 0 0 8px #39ff14, 0 0 0 0 rgba(57, 255, 20, 0.8), 0 0 0 0 rgba(57, 255, 20, 0.5); }
-  49%  { box-shadow: 0 0 10px #39ff14, 0 0 0 7px rgba(57, 255, 20, 0), 0 0 0 12px rgba(57, 255, 20, 0); }
-  50%  { box-shadow: 0 0 8px #39ff14, 0 0 0 0 rgba(57, 255, 20, 0.9), 0 0 0 0 rgba(57, 255, 20, 0.6); }
-  100% { box-shadow: 0 0 12px #39ff14, 0 0 0 13px rgba(57, 255, 20, 0), 0 0 0 24px rgba(57, 255, 20, 0); }
+  0%   { box-shadow: 0 0 8px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(0, 0, 0, 0.24), 0 0 0 0 rgba(0, 0, 0, 0.15); }
+  49%  { box-shadow: 0 0 10px rgba(0, 0, 0, 0.25), 0 0 0 7px rgba(0, 0, 0, 0.0), 0 0 0 12px rgba(0, 0, 0, 0.0); }
+  50%  { box-shadow: 0 0 8px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(0, 0, 0, 0.27), 0 0 0 0 rgba(0, 0, 0, 0.18); }
+  100% { box-shadow: 0 0 12px rgba(0, 0, 0, 0.25), 0 0 0 13px rgba(0, 0, 0, 0.0), 0 0 0 24px rgba(0, 0, 0, 0.0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .chatToggle:not(.open)::after, .chatToggle:not(.open)::before, .chatToggle:not(.open):hover::after, .chatToggle:not(.open):hover::before,
@@ -159,7 +159,7 @@
 
 /* While the chat panel is open, the button is a quiet "Close": the same emerging glass, dark. */
 .chatToggle.open::after {
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.15) 55%, rgba(0, 0, 0, 0) 80%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.03) 55%, rgba(0, 0, 0, 0) 80%);
 }
 .chatToggle.open::before { animation: none; }
 
@@ -180,14 +180,14 @@
   max-width: calc(100vw - 40px);
   height: 460px;
   max-height: calc(100vh - 120px);
-  background-color: #000;
-  border: 1px solid #0f0;
+  background-color: #FFFFFF;
+  border: 1px solid #111111;
   border-radius: 6px;
   display: flex;
   flex-direction: column;
   /* centered horizontally now that .chatWidget spans the full viewport width */
   margin: 0 auto 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
   overflow: hidden;
 }
 
@@ -196,9 +196,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  background-color: #000;
-  color: #0f0;
-  border-bottom: 1px solid #0f0;
+  background-color: #FFFFFF;
+  color: #111111;
+  border-bottom: 1px solid #E9E9E9;
   font-size: 15px;
 }
 
@@ -211,7 +211,7 @@
 .chatClose {
   background: none;
   border: none;
-  color: #0f0;
+  color: #111111;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -221,9 +221,9 @@
 /* Small transparency hint that conversations are logged. */
 .chatNotice {
   padding: 5px 14px;
-  background-color: #000;
-  color: rgba(0, 255, 0, 0.55);
-  border-bottom: 1px solid rgba(0, 255, 0, 0.25);
+  background-color: #FFFFFF;
+  color: #555555;
+  border-bottom: 1px solid #E9E9E9;
   font-size: 11px;
   text-align: center;
   letter-spacing: 0.2px;
@@ -238,10 +238,10 @@
   gap: 8px;
   max-width: 90%;
   padding: 8px 10px;
-  border: 1px solid rgba(255, 153, 0, 0.55);
+  border: 1px solid rgba(180, 83, 9, 0.45);
   border-radius: 4px;
-  background-color: #140c00;
-  color: #ffb347;
+  background-color: #FFF7ED;
+  color: #B45309;
   font-size: 12px;
   line-height: 1.25;
 }
@@ -250,8 +250,8 @@
   height: 9px;
   margin-top: 3px;
   border-radius: 50%;
-  background-color: #ff9000;
-  box-shadow: 0 0 6px #ff9000;
+  background-color: #B45309;
+  box-shadow: 0 0 6px rgba(180, 83, 9, 0.5);
   flex: 0 0 auto;
   animation: chatGatherPulse 1s ease-in-out infinite;
 }
@@ -269,7 +269,7 @@
 /* Collapsed one-line summary once the gather finishes — stays in the flow, no pulse. */
 .chatGather.done {
   opacity: 0.85;
-  border-color: rgba(255, 153, 0, 0.35);
+  border-color: rgba(180, 83, 9, 0.3);
 }
 .chatGather.done .chatGatherDot {
   animation: none;
@@ -284,15 +284,15 @@
 }
 @keyframes chatGatherPulse {
   0%   { transform: scale(0.7); opacity: 0.5; }
-  50%  { transform: scale(1.15); opacity: 1; box-shadow: 0 0 12px #ff9000; }
+  50%  { transform: scale(1.15); opacity: 1; box-shadow: 0 0 12px rgba(180, 83, 9, 0.5); }
   100% { transform: scale(0.7); opacity: 0.5; }
 }
 
 /* Catalog (operator) mode — brighter so David can tell writes are live. */
 .chatNotice--operator {
-  color: #0f0;
+  color: #000000;
   font-weight: bold;
-  border-bottom-color: rgba(0, 255, 0, 0.6);
+  border-bottom-color: #111111;
 }
 
 .chatMessages {
@@ -316,39 +316,39 @@
 
 .chatMsg.user {
   align-self: flex-end;
-  background-color: #1a1a1a;
-  color: #fff;
-  border: 1px solid #333;
+  background-color: #F5F5F4;
+  color: #111111;
+  border: 1px solid #E9E9E9;
 }
 
 .chatMsg.assistant {
   align-self: flex-start;
-  background-color: #000;
-  color: #b6ffb6;
-  border: 1px solid #073;
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #CCCCCC;
 }
 
-/* Rendered Markdown inside an assistant bubble — kept tight and on-theme (soft green). */
-.chatMsg.assistant strong { color: #d6ffd6; font-weight: 700; }
-.chatMsg.assistant em { color: #b6ffb6; font-style: italic; }
+/* Rendered Markdown inside an assistant bubble — kept tight and on-theme (ink on white). */
+.chatMsg.assistant strong { color: #000000; font-weight: 700; }
+.chatMsg.assistant em { color: #111111; font-style: italic; }
 .chatMsg.assistant code {
   font-family: inherit;
-  background-color: #0c1a0c;
-  border: 1px solid #084;
+  background-color: #F5F5F4;
+  border: 1px solid #E9E9E9;
   border-radius: 3px;
   padding: 0 4px;
-  color: #c9ffc9;
+  color: #111111;
 }
-.chatMsg.assistant a { color: #6fff9f; text-decoration: underline; }
-.chatMsg.assistant .mdH { font-weight: 700; color: #d6ffd6; margin: 6px 0 2px; }
+.chatMsg.assistant a { color: #111111; text-decoration: underline; }
+.chatMsg.assistant .mdH { font-weight: 700; color: #000000; margin: 6px 0 2px; }
 .chatMsg.assistant ul { margin: 4px 0; padding-left: 18px; }
 .chatMsg.assistant li { margin: 2px 0; }
 .chatMsg.assistant .mdBr { display: block; height: 6px; }
 .chatMsg.assistant .mdCode {
   margin: 6px 0;
   padding: 8px 10px;
-  background-color: #0a140a;
-  border: 1px solid #084;
+  background-color: #F5F5F4;
+  border: 1px solid #E9E9E9;
   border-radius: 4px;
   overflow-x: auto;
   max-width: 100%;
@@ -359,15 +359,15 @@
   border: none;
   padding: 0;
   white-space: pre;
-  color: #c9ffc9;
+  color: #111111;
   font-family: 'Courier New', monospace;
   font-size: 12px;
   line-height: 1.4;
 }
 
-/* "Thinking" indicator: accumulating Greek-letter names in the green mono style */
+/* "Thinking" indicator: accumulating Greek-letter names in the mono style */
 .chatLoading {
-  color: #6f6;
+  color: #555555;
   opacity: 0.85;
   letter-spacing: 1px;
 }
@@ -375,7 +375,7 @@
 /* Blinking "|" cursor on the currently-typing assistant answer (mirrors the
    IntroPage cursor aesthetic). */
 .chatCursor {
-  color: #39FF14;
+  color: #EA580C;
   font-weight: bold;
   margin-left: 1px;
   animation: chatCursorBlink 1s step-end infinite;
@@ -389,13 +389,13 @@
 .chatInputRow {
   display: flex;
   align-items: stretch;
-  border-top: 1px solid #0f0;
+  border-top: 1px solid #E9E9E9;
 }
 
 .chatInput {
   flex: 1;
-  background-color: #000;
-  color: #fff;
+  background-color: #FFFFFF;
+  color: #111111;
   border: none;
   padding: 12px;
   font-family: 'Courier New', monospace;
@@ -412,14 +412,14 @@
 }
 
 .chatInput::placeholder {
-  color: #666;
+  color: #999999;
 }
 
 .chatSend {
-  background-color: #000;
-  color: #0f0;
+  background-color: #FFFFFF;
+  color: #111111;
   border: none;
-  border-left: 1px solid #0f0;
+  border-left: 1px solid #E9E9E9;
   padding: 0 16px;
   font-family: 'Courier New', monospace;
   font-size: 13px;
@@ -427,12 +427,12 @@
 }
 
 .chatSend:hover:not(:disabled) {
-  background-color: #0f0;
-  color: #000;
+  background-color: #C2410C;
+  color: #FFFFFF;
 }
 
 .chatSend:disabled {
-  color: #555;
+  color: #999999;
   cursor: default;
 }
 
