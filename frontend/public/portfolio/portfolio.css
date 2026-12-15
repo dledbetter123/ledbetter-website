@@ -309,3 +309,21 @@ details.deep[open] > :not(summary) + :not(summary) { margin-top: 14px; }
 .explore-info > div { display: grid; gap: 6px; }
 .explore-info p { color: var(--muted); font-size: 15px; }
 .explore-info .btn { background: none; cursor: pointer; }
+
+/* Dark mode: true black ground, white ink, the same orange accents brightened for black. Follows the
+   phone or computer setting. The category colors are lifted so each still reads on black and the
+   pairs stay apart. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --ink: #F2F2F2; --muted: #A3A3A3; --quiet: #8A8A8A; --dim: #3A3A3A; --faint: #5A5A5A;
+    --line: #1F1F1F; --figure: #0D0D0D; --outline: #CCCCCC; --ink-hover: #D4D4D4; --hot: #F97316;
+    --copper: #F97316; --lm: #1C0F05; --lm-hover: #2A1608; --lm-ink: #FDBA74; --link: #F2F2F2;
+    --blue: #7FA3C6; --green: #F2F2F2; --violet: #C3D3E2; --yellow: #F5B544; --pink: #9A9A9A; --orange: #D6A36B; --red: #F87171;
+    color-scheme: dark;
+  }
+  .ask-fab { text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.7); }
+  .ask-fab:focus-visible { color: #FED7AA; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
+  /* labels drawn white on an ink-filled button or chip: ink is light here, so the label goes black */
+  [style*="fill: #FFFFFF"] { fill: #000000 !important; }
+  .toggle button[aria-pressed="true"] { color: #000000 !important; }
+}
