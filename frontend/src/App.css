@@ -73,3 +73,8 @@ section {
     transform: rotate(360deg);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  html, body { background-color: #000000; color: #F2F2F2; }
+  .home section { background-color: #000000; color: #F2F2F2; }
+}

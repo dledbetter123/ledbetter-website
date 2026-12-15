@@ -20,3 +20,5 @@ body, html {
   background-color: #fff; 
   padding: 50px;
 }
+
+@media (prefers-color-scheme: dark) { body, html { background-color: #000000; color: #F2F2F2; } }
