@@ -21,4 +21,10 @@ body, html {
   padding: 50px;
 }
 
-@media (prefers-color-scheme: dark) { body, html { background-color: #000000; color: #F2F2F2; } }
+ html[data-theme="dark"] body, html[data-theme="dark"] { background-color: #000000; color: #F2F2F2; } 
+
+
+/* the light / dark switch's two labels (public/theme.js) */
+.t-light { display: none; }
+html[data-theme="dark"] .t-dark { display: none; }
+html[data-theme="dark"] .t-light { display: inline; }

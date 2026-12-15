@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF">
+<script src="/theme.js?v=1"></script>
 <title>This Website &middot; David Ledbetter</title>
 <meta name="description" content="How davidamosledbetter.com is built: React on S3 behind CloudFront, one Go Lambda running LedbetterLM, Cloudflare Workers AI with a Gemini warm-start, live read-only tools over David Ledbetter's GitHub repos, and the caps and guards around them.">
 <link rel="icon" href="/favicon.ico">
@@ -42,6 +41,7 @@ pre.cmd { margin: 0; font-family: var(--f-mono); font-size: 12px; color: var(--i
     <div class="actions">
       <a class="btn primary" href="/projects/this-website">Ask LedbetterLM about this</a>
       <a class="btn" href="https://github.com/dledbetter123/ledbetter-website" target="_blank" rel="noopener noreferrer">View the repo &#8599;</a>
+      <button class="btn theme-btn" type="button" data-theme-toggle><span class="t-dark">&#9790; Dark mode</span><span class="t-light">&#9788; Light mode</span></button>
     </div>
   </nav>
 

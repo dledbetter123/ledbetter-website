@@ -74,7 +74,6 @@ section {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  html, body { background-color: #000000; color: #F2F2F2; }
-  .home section { background-color: #000000; color: #F2F2F2; }
-}
+  html[data-theme="dark"], html[data-theme="dark"] body { background-color: #000000; color: #F2F2F2; }
+  html[data-theme="dark"] .home section { background-color: #000000; color: #F2F2F2; }
+

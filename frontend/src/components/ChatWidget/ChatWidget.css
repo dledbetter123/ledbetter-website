@@ -474,25 +474,24 @@
 }
 
 /* dark mode: true black panel */
-@media (prefers-color-scheme: dark) {
-  .chatToggle { text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.7); }
-  .chatToggle:not(.open) { color: #FDBA74; }
-  .chatToggle:not(.open):focus-visible { color: #FED7AA; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
-  .chatToggle.open::after { background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0) 80%); }
-  .chatPanel { background-color: #000000; border-color: #3A3A3A; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
-  .chatHeader, .chatNotice, .chatInput, .chatSend { background-color: #000000; }
-  .chatHeader, .chatClose, .chatInput, .chatSend { color: #F2F2F2; }
-  .chatHeader, .chatNotice, .chatInputRow { border-color: #1F1F1F; }
-  .chatSend { border-left-color: #1F1F1F; }
-  .chatNotice, .chatLoading { color: #A3A3A3; }
-  .chatNotice--operator { color: #FFFFFF; border-bottom-color: #3A3A3A; }
-  .chatGather { background-color: #1C0F05; color: #FDBA74; }
-  .chatGatherDot { background-color: #FDBA74; }
-  .chatMsg.user { background-color: #141414; color: #F2F2F2; border-color: #1F1F1F; }
-  .chatMsg.assistant { background-color: #000000; color: #F2F2F2; border-color: #3A3A3A; }
-  .chatMsg.assistant strong, .chatMsg.assistant .mdH { color: #FFFFFF; }
-  .chatMsg.assistant em, .chatMsg.assistant a, .chatMsg.assistant code, .chatMsg.assistant .mdCode code { color: #F2F2F2; }
-  .chatMsg.assistant code, .chatMsg.assistant .mdCode { background-color: #141414; border-color: #1F1F1F; }
-  .chatInput::placeholder, .chatSend:disabled { color: #6B6B6B; }
-  .chatSend:hover:not(:disabled) { background-color: #F97316; color: #000000; }
-}
+  html[data-theme="dark"] .chatToggle { text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.7); }
+  html[data-theme="dark"] .chatToggle:not(.open) { color: #FDBA74; }
+  html[data-theme="dark"] .chatToggle:not(.open):focus-visible { color: #FED7AA; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
+  html[data-theme="dark"] .chatToggle.open::after { background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0) 80%); }
+  html[data-theme="dark"] .chatPanel { background-color: #000000; border-color: #3A3A3A; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+  html[data-theme="dark"] .chatHeader, html[data-theme="dark"] .chatNotice, html[data-theme="dark"] .chatInput, html[data-theme="dark"] .chatSend { background-color: #000000; }
+  html[data-theme="dark"] .chatHeader, html[data-theme="dark"] .chatClose, html[data-theme="dark"] .chatInput, html[data-theme="dark"] .chatSend { color: #F2F2F2; }
+  html[data-theme="dark"] .chatHeader, html[data-theme="dark"] .chatNotice, html[data-theme="dark"] .chatInputRow { border-color: #1F1F1F; }
+  html[data-theme="dark"] .chatSend { border-left-color: #1F1F1F; }
+  html[data-theme="dark"] .chatNotice, html[data-theme="dark"] .chatLoading { color: #A3A3A3; }
+  html[data-theme="dark"] .chatNotice--operator { color: #FFFFFF; border-bottom-color: #3A3A3A; }
+  html[data-theme="dark"] .chatGather { background-color: #1C0F05; color: #FDBA74; }
+  html[data-theme="dark"] .chatGatherDot { background-color: #FDBA74; }
+  html[data-theme="dark"] .chatMsg.user { background-color: #141414; color: #F2F2F2; border-color: #1F1F1F; }
+  html[data-theme="dark"] .chatMsg.assistant { background-color: #000000; color: #F2F2F2; border-color: #3A3A3A; }
+  html[data-theme="dark"] .chatMsg.assistant strong, html[data-theme="dark"] .chatMsg.assistant .mdH { color: #FFFFFF; }
+  html[data-theme="dark"] .chatMsg.assistant em, html[data-theme="dark"] .chatMsg.assistant a, html[data-theme="dark"] .chatMsg.assistant code, html[data-theme="dark"] .chatMsg.assistant .mdCode code { color: #F2F2F2; }
+  html[data-theme="dark"] .chatMsg.assistant code, html[data-theme="dark"] .chatMsg.assistant .mdCode { background-color: #141414; border-color: #1F1F1F; }
+  html[data-theme="dark"] .chatInput::placeholder, html[data-theme="dark"] .chatSend:disabled { color: #6B6B6B; }
+  html[data-theme="dark"] .chatSend:hover:not(:disabled) { background-color: #F97316; color: #000000; }
+

@@ -123,6 +123,7 @@ const MainPage = () => {
               <a className="hm-btn hm-btn--lm" href="#portfolio">See the work</a>
               <a className="hm-btn" href="#contact">Get in touch</a>
             </div>
+            <button className="hm-theme" type="button" data-theme-toggle><span className="t-dark">&#9790; Dark mode</span><span className="t-light">&#9788; Light mode</span></button>
           </div>
         </section>
 

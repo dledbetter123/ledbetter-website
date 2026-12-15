@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF">
+<script src="/theme.js?v=1"></script>
 <title>Kernel Mailbox Simulation &middot; David Ledbetter</title>
 <meta name="description" content="An interprocess-communication mailbox written as Linux system calls in C: mailboxes kept in a binary search tree, a FIFO message queue per mailbox, and mutex locking, run in a Linux VM on IBM Cloud.">
 <link rel="icon" href="/favicon.ico">
@@ -31,6 +30,7 @@
     <div class="actions">
       <a class="btn primary" href="/projects/kernel-mailbox">Ask LedbetterLM about this</a>
       <a class="btn" href="https://github.com/dledbetter123/kernel-bst" target="_blank" rel="noopener noreferrer">View the repo &#8599;</a>
+      <button class="btn theme-btn" type="button" data-theme-toggle><span class="t-dark">&#9790; Dark mode</span><span class="t-light">&#9788; Light mode</span></button>
     </div>
   </nav>
 

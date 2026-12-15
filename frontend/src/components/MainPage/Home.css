@@ -214,18 +214,26 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 /* the hero text keeps a white halo over the art; buttons must not inherit it */
 .hm-hero-text .hm-btn { text-shadow: none; }
 
-/* ---- dark mode: true black ground, as on corticalml.com's dark theme (follows the phone or computer setting) ---- */
-@media (prefers-color-scheme: dark) {
-  .home {
+/* ---- dark mode: true black ground, as on corticalml.com's dark theme (off by default; the Dark mode switch, public/theme.js, turns it on) ---- */
+  html[data-theme="dark"] .home {
     --ink: #F2F2F2; --muted: #A3A3A3; --dim: #6B6B6B; --line: #1F1F1F; --rule-strong: #3A3A3A;
     --accent: #F97316; --accent-hot: #F97316; --accent-bright: #FFFFFF;
     --lm: #F2F2F2; --lm-hover: #D4D4D4; --art-soft: #5A5A5A;
     background: #000000;
   }
-  .hm-top { background: rgba(0, 0, 0, 0.85); }
-  .hm-hero-text { text-shadow: 0 0 12px #000, 0 0 4px #000; }
-  .hm-lead, .hm-about-row p, .home .contactPrompt { color: #C8C8C8; }
-  .home .hm-btn--lm, .home .contactSend, .home .contactSend:hover:not(:disabled) { color: #000000; }
-  .home .contactField { background: #000000; color: var(--ink); }
-  .home .contactErr { color: #F87171; }
+  html[data-theme="dark"] .hm-top { background: rgba(0, 0, 0, 0.85); }
+  html[data-theme="dark"] .hm-hero-text { text-shadow: 0 0 12px #000, 0 0 4px #000; }
+  html[data-theme="dark"] .hm-lead, html[data-theme="dark"] .hm-about-row p, html[data-theme="dark"] .home .contactPrompt { color: #C8C8C8; }
+  html[data-theme="dark"] .home .hm-btn--lm, html[data-theme="dark"] .home .contactSend, html[data-theme="dark"] .home .contactSend:hover:not(:disabled) { color: #000000; }
+  html[data-theme="dark"] .home .contactField { background: #000000; color: var(--ink); }
+  html[data-theme="dark"] .home .contactErr { color: #F87171; }
+
+
+/* the light / dark switch under the buttons: a small pill, as on corticalml.com */
+.home .hm-theme {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 14px; border-radius: 99px;
+  font: 500 11px/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  background: var(--ink); color: var(--paper, #FFFFFF); border: 1px solid var(--ink); cursor: pointer; text-shadow: none; transition: opacity .15s;
 }
+.home .hm-theme:hover { opacity: .85; }
+html[data-theme="dark"] .home .hm-theme { color: #000000; }
