@@ -101,3 +101,14 @@
   height: min(80vh, 760px);
   height: min(80dvh, 760px);
 }
+
+/* ---- dark mode (public/theme.js): true black cards with hairlines, as on the home page ---- */
+html[data-theme="dark"] .projectPageBack { color: #A3A3A3; }
+html[data-theme="dark"] .projectPageHeader {
+  background-color: rgba(0, 0, 0, 0.92);
+  border-color: #1F1F1F;
+  color: #F2F2F2;
+}
+html[data-theme="dark"] .projectPageHeader h1 { color: #FFFFFF; }
+html[data-theme="dark"] .projectPageLinks a { color: #F2F2F2; border-color: #3A3A3A; }
+html[data-theme="dark"] .projectPageLinks a:hover { background-color: #F2F2F2; color: #000000; }

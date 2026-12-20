@@ -117,3 +117,29 @@
   resize: vertical;
 }
 .inboxSend { margin-top: 8px; }
+
+/* ---- dark mode (public/theme.js) ---- */
+html[data-theme="dark"] .inboxPage { background-color: #000000; color: #F2F2F2; }
+html[data-theme="dark"] .inboxTitle,
+html[data-theme="dark"] .inboxName,
+html[data-theme="dark"] .inboxEmail,
+html[data-theme="dark"] .inboxReplied { color: #F2F2F2; }
+html[data-theme="dark"] .inboxAuth { border-color: #3A3A3A; }
+html[data-theme="dark"] .inboxAuth button,
+html[data-theme="dark"] .inboxBar button,
+html[data-theme="dark"] .inboxSend { background-color: #000000; color: #F2F2F2; border-color: #F2F2F2; }
+html[data-theme="dark"] .inboxAuth button:hover,
+html[data-theme="dark"] .inboxBar button:hover,
+html[data-theme="dark"] .inboxSend:hover:not(:disabled) { background-color: #F2F2F2; color: #000000; }
+html[data-theme="dark"] .inboxSend:disabled { color: #6B6B6B; border-color: #3A3A3A; }
+html[data-theme="dark"] .inboxErr { color: #FDBA74; }
+html[data-theme="dark"] .inboxEmpty,
+html[data-theme="dark"] .inboxBar,
+html[data-theme="dark"] .inboxTs,
+html[data-theme="dark"] .inboxLoc { color: #A3A3A3; }
+html[data-theme="dark"] .inboxMsg { background-color: #000000; border-color: #3A3A3A; }
+html[data-theme="dark"] .inboxMsg.replied { border-color: #1F1F1F; }
+html[data-theme="dark"] .inboxBubble.in { background-color: #141414; border-color: #1F1F1F; color: #F2F2F2; }
+html[data-theme="dark"] .inboxBubble.out { background-color: #0D0D0D; border-color: #3A3A3A; color: #F2F2F2; }
+html[data-theme="dark"] .inboxBubbleTs { color: #6B6B6B; }
+html[data-theme="dark"] .inboxReplyBox { background-color: #000000; color: #F2F2F2; border-color: #3A3A3A; }

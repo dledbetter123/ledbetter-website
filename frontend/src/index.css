@@ -21,7 +21,9 @@ body, html {
   padding: 50px;
 }
 
- html[data-theme="dark"] body, html[data-theme="dark"] { background-color: #000000; color: #F2F2F2; } 
+html[data-theme="dark"] body, html[data-theme="dark"] { background-color: #000000; color: #F2F2F2; }
+/* dark native controls, scrollbars and Safari's own chrome around the page */
+html[data-theme="dark"] { color-scheme: dark; }
 
 
 /* the light / dark switch's two labels (public/theme.js) */

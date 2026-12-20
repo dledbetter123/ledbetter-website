@@ -101,3 +101,22 @@
   background-color: #111111;
   color: #FFFFFF;
 }
+
+/* ---- dark mode (public/theme.js): black glass cards over the glyph wall ---- */
+html[data-theme="dark"] .connectPage,
+html[data-theme="dark"] .connectBack,
+html[data-theme="dark"] .connectCard a,
+html[data-theme="dark"] .connectTools code,
+html[data-theme="dark"] .connectCard li code { color: #F2F2F2; }
+html[data-theme="dark"] .connectBack { color: #A3A3A3; }
+html[data-theme="dark"] .connectCard {
+  background-color: rgba(0, 0, 0, 0.92);
+  border-color: #1F1F1F;
+  color: #F2F2F2; /* the <section> cards take #111 from App.css */
+}
+html[data-theme="dark"] .connectCard h1,
+html[data-theme="dark"] .connectCard h2 { color: #FFFFFF; }
+html[data-theme="dark"] .connectNote { color: #A3A3A3; }
+html[data-theme="dark"] .connectCopy code { background-color: #0D0D0D; border-color: #3A3A3A; color: #F2F2F2; }
+html[data-theme="dark"] .connectCopy button { border-color: #F2F2F2; color: #F2F2F2; }
+html[data-theme="dark"] .connectCopy button:hover { background-color: #F2F2F2; color: #000000; }

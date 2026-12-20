@@ -83,3 +83,18 @@
   font-size: 18px;
 }
 
+
+/* ---- dark mode (public/theme.js): black panels; the figures keep their white mat ---- */
+html[data-theme="dark"] .thesisBlock {
+  background-color: rgba(0, 0, 0, 0.92);
+  border-color: #1F1F1F;
+  color: #F2F2F2;
+}
+html[data-theme="dark"] .thesisBlock h2,
+html[data-theme="dark"] .thesisBlock h2.thesisTitle,
+html[data-theme="dark"] .thesisContribs h3,
+html[data-theme="dark"] .thesisContribs li::marker,
+html[data-theme="dark"] .thesisFigure figcaption strong,
+html[data-theme="dark"] .thesisChatHeading { color: #FFFFFF; }
+html[data-theme="dark"] .thesisMeta { color: #A3A3A3; }
+html[data-theme="dark"] .thesisFigure figcaption { color: #C8C8C8; }
