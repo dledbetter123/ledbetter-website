@@ -1,0 +1,50 @@
+Copyright (c) 2021-2026 David Amos Ledbetter.
+All Rights Reserved.
+
+PROPRIETARY AND CONFIDENTIAL -- ALL RIGHTS RESERVED
+
+1. NO LICENSE GRANTED
+All source code, mathematical formulations, geometric and spectral transport
+operators, model architectures, custom GPU/Metal/CUDA/Triton kernels, training
+pipelines, weights, configurations, scripts, benchmarks, commit histories, and
+documentation in this repository (collectively, the "Work") are the exclusive
+proprietary intellectual property of the copyright holder(s) named above.
+
+If this repository is publicly visible on GitHub or any other hosting platform,
+access is provided strictly on a read-only basis for human portfolio review and
+academic or professional verification only. Public visibility does NOT grant any
+open-source, permissive, copyleft, or implied license under copyright, patent,
+trade secret, or any other intellectual property right. Any prior permissive
+license notice is hereby revoked for this version and all future versions to the
+fullest extent permitted by applicable law.
+
+Without prior express written permission from the copyright holder(s), you may
+NOT, directly or indirectly:
+  (a) copy, reproduce, fork, mirror, redistribute, publish, or transmit the Work
+      or any portion thereof in source, binary, or compiled form;
+  (b) modify, adapt, translate, port, or create derivative works based upon the
+      Work or its underlying architectural designs and mathematical formulations;
+  (c) use the Work in any commercial, production, consulting, academic, or
+      competitive benchmarking setting; or
+  (d) sublicense, sell, lease, host, or offer the Work as a service.
+
+2. STRICT PROHIBITION ON AI / ML TRAINING, DISTILLATION, AND AUTOMATED SCRAPING
+You are expressly prohibited from using any automated crawler, scraper, bot, or
+data-collection pipeline on this repository, and from ingesting, embedding,
+indexing, distilling, or including any part of the Work in any dataset or corpus
+used for training, pre-training, fine-tuning, alignment, reinforcement learning,
+synthetic-data generation, evaluation, or retrieval-augmented generation (RAG)
+of any machine learning, deep learning, language model, or artificial
+intelligence system.
+
+3. THIRD-PARTY COMPONENTS
+Any third-party open-source libraries, dependencies, or vendored subdirectories
+included alongside the Work remain subject to their respective upstream
+licenses. Those upstream licenses apply solely to the unmodified third-party
+files and do not extend to any original code, architectures, scripts, or
+documentation in this repository.
+
+4. NO WARRANTY
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT.
